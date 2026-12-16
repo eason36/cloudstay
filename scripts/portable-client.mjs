@@ -1,4 +1,4 @@
-// Everything imported from this file belongs to the offline walkthrough only.
+// Everything imported from this file belongs to the static preview and offline walkthrough only.
 // There is deliberately no network fallback, no persisted data and no real login.
 export { request } from './portable-data.mjs'
 
@@ -9,19 +9,30 @@ export const memory = {
   setItem: (key, value) => preferences.set(key, value),
 }
 
-// Keep the actual file URL intact and navigate via its fragment, even on file://.
-const readPath = () => (location.hash.startsWith('#/') ? location.hash.slice(1) : '/?lang=zh')
+// A fragment keeps every reload under the repository's Pages subdirectory.
+const pages = import.meta.env.MODE === 'pages'
+const readPath = () => {
+  if (location.hash.startsWith('#/')) return location.hash.slice(1)
+  const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'zh'
+  return '/?lang=' + lang
+}
 const base = 'https://offline.invalid'
 export const virtualURL = new URL(readPath(), base)
 const isAdmin = () => virtualURL.pathname === '/admin'
-let guestPath = '/?lang=zh'
+let guestPath = isAdmin() ? '/?lang=zh' : readPath()
 let mount
 const switcher = document.getElementById('demo-switch')
 const label = document.getElementById('demo-info')
 
 function banner() {
   const zh = isAdmin() || document.documentElement.lang.startsWith('zh')
-  label.textContent = zh ? '离线体验 · 刷新后数据清空' : 'Offline demo · Resets on refresh'
+  label.textContent = pages
+    ? zh
+      ? '演示网站 · 刷新后数据清空'
+      : 'Demo only · Resets on refresh'
+    : zh
+      ? '离线体验 · 刷新后数据清空'
+      : 'Offline demo · Resets on refresh'
   switcher.textContent = isAdmin() ? '返回旅客端 ↗' : zh ? '体验房东后台 ↗' : 'Host view ↗'
 }
 function route(path, operation) {
@@ -30,7 +41,7 @@ function route(path, operation) {
   if (!isAdmin()) guestPath = relative
   if (operation) {
     try {
-      history[operation](null, '', '#' + relative)
+      history[operation](null, '', (pages ? './#' : '#') + relative)
     } catch {
       /* Some embedded browsers disallow file history. Memory navigation still works. */
     }

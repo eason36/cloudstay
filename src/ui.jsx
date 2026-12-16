@@ -94,3 +94,8 @@ export function useHouses() {
     ],
   }
 }
+
+// Keep the server's clean URLs, and use fragment routes on static project sites.
+export function guestHref(path) {
+  return import.meta.env.MODE === 'pages' ? '#' + path : path
+}

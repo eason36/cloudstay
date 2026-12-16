@@ -16,7 +16,7 @@ import {
   Utensils,
   Check,
 } from 'lucide-react'
-import { image, useHouses, useText } from './ui'
+import { guestHref, image, useHouses, useText } from './ui'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -56,8 +56,8 @@ function Share({ name }) {
     return () => clearTimeout(timer)
   }, [copied])
   async function share() {
-    const url = new URL(location.pathname, location.origin)
-    url.searchParams.set('lang', t('en', 'zh'))
+    const path = guestHref(location.pathname + '?lang=' + t('en', 'zh'))
+    const url = new URL(path, new URL('./', window.location.href))
     if (navigator.share) {
       try {
         await navigator.share({ title: name + ' · Cloudstay', url: url.href })

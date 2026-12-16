@@ -3,7 +3,7 @@ import { useEffect, useState, useRef, useLayoutEffect, lazy, Suspense } from 're
 import { ArrowUpRight, ArrowDown, ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
 import { Residence, SlideControls } from './residence'
 import { houses, residenceAt } from '../houses.mjs'
-import { Locale, useOutside, useHouses, image, useText } from './ui'
+import { Locale, guestHref, useOutside, useHouses, image, useText } from './ui'
 import { Booking, StayFields } from './booking'
 import './site.css'
 import './residence.css'
@@ -171,10 +171,14 @@ function Home({ zh, toggle }) {
     setRoute({ path: location.pathname, hash: location.hash, reference })
   }
   useEffect(() => {
-    const onBack = () => goTo()
+    const onBack = () => {
+      const language = new URLSearchParams(location.search).get('lang')
+      if (language === 'zh' || language === 'en') toggle(language === 'zh')
+      goTo()
+    }
     window.addEventListener('popstate', onBack)
     return () => window.removeEventListener('popstate', onBack)
-  }, [])
+  }, [toggle])
   useLayoutEffect(() => {
     document.title =
       current || page
@@ -191,7 +195,7 @@ function Home({ zh, toggle }) {
   function link(path, hash = '', after, reference) {
     const href = path + '?lang=' + lang + hash
     return {
-      href,
+      href: guestHref(href),
       onClick(event) {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
           return

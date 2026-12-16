@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pages": "node scripts/portable.mjs --pages",
     "demo": "node scripts/portable.mjs",
     "test:browser": "python3 scripts/check_flows.py",
     "start": "node server/start.mjs",

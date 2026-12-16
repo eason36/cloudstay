@@ -4,6 +4,14 @@
 
 ![Cloudstay · Lake Tekapo Hideaways](design/preview/home.jpg)
 
+## GitHub Pages 网页体验
+
+`main` 包含网页源码、Node 服务端和数据库建表逻辑。`gh-pages` 仅保存可公开访问的静态演示网页及图片。GitHub Pages 无法运行 Node 和 SQLite，预订、留言与后台操作均在访客自己的浏览器中模拟，刷新后清空。请勿填写真实信息。
+
+- 可在 [Pages 设置](https://github.com/eason36/cloudstay/settings/pages) 中选择 Deploy from a branch，使用 `gh-pages` 分支的 `/ (root)`。私有仓库需支持私人仓库 Pages 的套餐。
+- 启用并完成发布后，打开站点根地址即可浏览中文首页。英文入口可在根地址后加 `?lang=en`，房源详情可用 `#/residences/lake?lang=zh` 直达。
+- 在 `main` 运行 `npm ci` 和 `npm run build:pages` 重新生成 `dist-pages/`。将输出目录内的文件（包括 .nojekyll）同步到 `gh-pages` 根目录，提交并推送即可更新。不要将数据库、密钥或服务器文件复制到网页分支。
+
 ## 离线体验
 
 有单文件版时，下载 Cloudstay-demo.html 并在电脑浏览器中打开即可。它包含全部页面、字体和图片，默认显示中文。顶部的「体验房东后台」可以切换身份，不需要管理密钥。订单、房态、价格和留言保存在当前页面内，刷新或关闭就会清空。此文件只用于试用，不能当作线上预订系统部署。
