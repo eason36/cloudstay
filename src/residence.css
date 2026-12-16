@@ -1,0 +1,507 @@
+.detailPage {
+  --ink: #352313;
+  --rule: #c7bcae;
+  color: var(--ink);
+  padding: 0 var(--edge) 5vw;
+}
+.detailPage header {
+  border-bottom: 1px solid var(--rule);
+}
+.detailPage .wordmark img {
+  filter: brightness(0.2) sepia(0.8);
+}
+.detailPage .creamButton,
+.detailPage .darkButton {
+  background: var(--ink);
+  color: var(--paper);
+}
+.detailPage .creamButton:hover,
+.detailPage .darkButton:hover {
+  background: #50351e;
+}
+.detailTools,
+.detailTools > a,
+.detailTools > button,
+.albumFoot,
+.thumbs,
+.facts,
+.amenities span,
+.facts span {
+  display: flex;
+  align-items: center;
+}
+.detailTools {
+  justify-content: space-between;
+  padding: 1.8vw 0 2.4vw;
+  font-size: clamp(15px, 1.26vw, 22px);
+}
+.detailTools > a,
+.detailTools > button {
+  gap: 0.7em;
+}
+.detailTools svg {
+  width: 1.2em;
+}
+.detailTools input.manual {
+  width: 45%;
+  height: 26px;
+  margin: 0;
+  padding: 2px;
+}
+.details {
+  display: grid;
+  grid-template-columns: 1.83fr 1fr;
+  gap: 3vw;
+}
+.album {
+  min-width: 0;
+}
+.albumFrame {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.57;
+  background: #162536;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  touch-action: pan-y pinch-zoom;
+}
+.albumFrame:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 60%, #160e045c);
+  z-index: -1;
+}
+.albumFrame .slides {
+  margin: 0 4% 4%;
+  color: white;
+}
+.albumFoot {
+  margin-top: 2vw;
+  justify-content: space-between;
+  gap: 1vw;
+  align-items: start;
+}
+.albumFoot > span {
+  font: italic 500 clamp(18px, 1.65vw, 30px)/1.1 var(--serif);
+}
+.thumbs {
+  gap: 1vw;
+  width: 62%;
+  flex-shrink: 0;
+}
+.thumbs button {
+  width: 100%;
+  outline-offset: 3px;
+}
+.thumbs button[aria-pressed='true'] {
+  outline: 1px solid currentColor;
+}
+.thumbs img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.62;
+  object-fit: cover;
+}
+.spec {
+  align-self: start;
+  font-size: clamp(15px, 1.31vw, 24px);
+  line-height: 1.45;
+}
+.spec h1 {
+  font-size: clamp(58px, 5.7vw, 120px);
+  line-height: 0.92;
+  margin: -0.05em 0 0.23em;
+}
+.spec .label {
+  font-size: 0.81em;
+  letter-spacing: 0.25em;
+  padding-bottom: 1.8vw;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+}
+.facts {
+  justify-content: space-between;
+  margin: 2vw 0;
+  font-size: clamp(10px, 0.81vw, 16px);
+  font-weight: 550;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.facts span {
+  gap: 0.8em;
+  white-space: nowrap;
+}
+.facts span + span {
+  padding-left: 1.1vw;
+  border-left: 1px solid var(--rule);
+}
+.facts svg,
+.amenities svg {
+  width: 2.05vw;
+  height: 2.05vw;
+  stroke-width: 1.2;
+}
+.spec h2 {
+  font-size: 2.06em;
+  font-style: italic;
+  margin: 2.25vw 0 1.3vw;
+}
+.amenities {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 1.25vw;
+}
+.amenities span {
+  gap: 1em;
+}
+.reserve {
+  border-top: 1px solid var(--rule);
+  margin-top: 2.7vw;
+  padding-top: 1.5vw;
+  font: 500 1.45em/1.2 var(--serif);
+}
+.reserve b {
+  font-weight: 500;
+  font-size: 1.55em;
+  letter-spacing: -0.04em;
+}
+.reserve .darkButton {
+  font-size: 0.96em;
+  min-height: 4.3vw;
+  padding: 0.55em 1em;
+  margin-top: 2vw;
+}
+.night {
+  padding: 9vw var(--edge);
+  background: #0f1c34;
+  position: relative;
+  isolation: isolate;
+  color: white;
+}
+.night img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  z-index: -2;
+}
+.night:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #08182d80, transparent);
+}
+.night h2 {
+  font-size: clamp(58px, 6.6vw, 145px);
+  max-width: 8em;
+  line-height: 0.92;
+}
+.night p {
+  max-width: 24em;
+  font-size: clamp(16px, 1.26vw, 22px);
+  margin: 1.5em 0;
+}
+.night .explore {
+  font-size: clamp(16px, 1.22vw, 22px);
+}
+html:lang(zh-CN) .spec h1 {
+  font-size: clamp(48px, 4vw, 90px);
+  line-height: 1.24;
+}
+html:lang(zh-CN) .spec h2,
+html:lang(zh-CN) .albumFoot > span,
+html:lang(zh-CN) .night em {
+  font-style: normal;
+}
+html:lang(zh-CN) .spec .label {
+  font-size: 0.72em;
+}
+html:lang(zh-CN) .night h2 {
+  font-size: clamp(40px, 4.4vw, 90px);
+  line-height: 1.3;
+}
+html:lang(zh-CN) .reserve > div {
+  font-size: 0.75em;
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  .details {
+    grid-template-columns: 1.5fr 1fr;
+  }
+  .albumFrame {
+    aspect-ratio: 1.36;
+  }
+  .facts {
+    letter-spacing: 0.03em;
+  }
+  .facts span {
+    gap: 0.6em;
+  }
+}
+@media (max-width: 900px) {
+  .detailPage {
+    padding-bottom: 56px;
+  }
+  .detailTools {
+    padding: 20px 0;
+  }
+  .details {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .albumFrame {
+    aspect-ratio: 1.6;
+  }
+  .thumbs {
+    gap: 10px;
+    width: 50%;
+  }
+  .albumFoot {
+    margin-top: 18px;
+  }
+  .spec {
+    font-size: 17px;
+  }
+  .spec .label {
+    padding-bottom: 24px;
+  }
+  .facts {
+    justify-content: start;
+    font-size: 12px;
+    gap: 32px;
+    margin: 26px 0;
+  }
+  .facts span + span {
+    padding-left: 32px;
+  }
+  .facts svg,
+  .amenities svg {
+    width: 25px;
+    height: 25px;
+  }
+  .spec h2 {
+    margin: 30px 0 22px;
+  }
+  .amenities {
+    gap: 22px;
+  }
+  .reserve {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 36px 0 0;
+    padding: 28px 0 0;
+  }
+  .reserve .darkButton {
+    margin: 0;
+    width: auto;
+    min-height: 54px;
+  }
+  .night {
+    padding: 96px var(--edge);
+  }
+}
+@media (max-width: 650px) {
+  .detailPage {
+    padding-bottom: 36px;
+  }
+  .detailTools {
+    font-size: 14px;
+    padding: 14px 0;
+  }
+  .albumFrame {
+    aspect-ratio: 1.15;
+  }
+  .albumFoot {
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .albumFoot > span {
+    font-size: 17px;
+  }
+  .thumbs {
+    width: 54%;
+    gap: 8px;
+  }
+  .thumbs button {
+    outline-offset: 2px;
+  }
+  .thumbs img {
+    aspect-ratio: 1.33;
+  }
+  .details {
+    gap: 30px;
+  }
+  .spec {
+    font-size: 16px;
+  }
+  .spec h1 {
+    font-size: 51px;
+  }
+  .spec .label {
+    font-size: 11px;
+    padding-bottom: 19px;
+  }
+  .facts {
+    font-size: clamp(9px, 2.6vw, 12px);
+    margin: 20px 0;
+    justify-content: space-between;
+    gap: 0;
+    letter-spacing: 0.02em;
+  }
+  .facts span {
+    gap: 1.1vw;
+  }
+  .facts span + span {
+    padding-left: 2vw;
+  }
+  .facts svg {
+    width: 5.3vw;
+    height: 5.3vw;
+  }
+  .spec h2 {
+    font-size: 30px;
+  }
+  .amenities {
+    gap: 16px;
+    font-size: 15px;
+  }
+  .amenities span {
+    gap: 9px;
+  }
+  .reserve {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1;
+    padding: 14px var(--edge) calc(14px + env(safe-area-inset-bottom));
+    margin: 0;
+    background: var(--paper);
+    font-size: 15px;
+    box-shadow: 0 -3px 20px #2620160b;
+  }
+  .reserve b {
+    display: block;
+    font-size: 23px;
+  }
+  .reserve .darkButton {
+    width: 60%;
+    padding: 0 5px;
+    min-height: 49px;
+    font-size: clamp(17px, 4.9vw, 22px);
+  }
+
+  main:has(.detailPage) + footer {
+    padding-bottom: calc(115px + env(safe-area-inset-bottom));
+  }
+  .night {
+    min-height: 550px;
+    padding: 0 var(--edge) 58px;
+    display: flex;
+    align-items: end;
+  }
+  .night h2 {
+    font-size: 54px;
+  }
+  .night p {
+    max-width: 18em;
+  }
+  .night img {
+    object-position: 68% center;
+  }
+  .night:after {
+    background: linear-gradient(transparent, #06102480 55%, #030e21c9);
+  }
+  html:lang(zh-CN) .albumFoot > span {
+    font-size: 14px;
+  }
+  html:lang(zh-CN) .reserve > div {
+    font-size: 13px;
+  }
+  html:lang(zh-CN) .spec h1 {
+    font-size: 36px;
+  }
+  html:lang(zh-CN) .night h2 {
+    font-size: 34px;
+  }
+}
+.quickTour {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.quickTour summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.quickTour .album {
+  margin: 12px 0 6px;
+}
+.quickTour .albumFoot {
+  margin-top: 14px;
+  align-items: center;
+}
+.quickTour .thumbs {
+  width: 54%;
+  gap: 9px;
+}
+.quickTour .albumFoot > span {
+  font-size: 16px;
+}
+.quickTour .albumFrame {
+  aspect-ratio: 1.5;
+}
+.quickTour .slides {
+  font-size: 14px;
+}
+.quickTour .progress {
+  width: 44px;
+}
+.quickTour .slides button {
+  width: 38px;
+}
+@media (max-width: 370px) {
+  .albumFrame {
+    aspect-ratio: 1.34;
+  }
+  .albumFoot > span {
+    font-size: 15px;
+  }
+  .details {
+    gap: 24px;
+  }
+  .spec h1 {
+    font-size: 45px;
+  }
+}
+@media (min-width: 1101px) and (min-aspect-ratio: 17/10) {
+  .detailTools {
+    padding: 1.3vw 0 1.6vw;
+  }
+  .detailPage header {
+    padding: 1.25vw 0;
+  }
+  .detailPage .albumFrame {
+    aspect-ratio: 1.78;
+  }
+  .detailPage .albumFoot {
+    margin-top: 1.45vw;
+  }
+  .facts {
+    margin: 1.45vw 0;
+  }
+  .spec h2 {
+    margin: 1.45vw 0 1vw;
+  }
+  .reserve {
+    margin-top: 1.85vw;
+    padding-top: 1.25vw;
+  }
+  .reserve .darkButton {
+    margin-top: 1.3vw;
+  }
+}

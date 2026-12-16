@@ -1,0 +1,27 @@
+{
+  "name": "cloudstay",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.4"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "demo": "node scripts/portable.mjs",
+    "test:browser": "python3 scripts/check_flows.py",
+    "start": "node server/start.mjs",
+    "test": "node --test server/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4"
+  }
+}

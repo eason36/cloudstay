@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>Cloudstay ｜ 特卡波湖 · 十二种野奢旅居风格</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f2ea;--ink:#1e302b;--line:#c9c7ba;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.75 Arial,"PingFang SC",sans-serif}
+main,header{max-width:1520px;margin:auto;padding:0 5vw}
+header,.between,.links,.shortlist{display:flex;justify-content:space-between;align-items:center;gap:15px}
+header{padding-block:30px;border-bottom:1px solid var(--line)}
+.logo{font:22px Georgia,serif;letter-spacing:.3em}
+button,a{color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+button{border:1px solid #abae9f;background:transparent;padding:7px 16px}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+a{text-decoration-thickness:1px;text-underline-offset:5px}
+a:hover{color:#896036}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:500 30px/1.4 var(--serif)}
+h1{font-size:clamp(32px,4.1vw,64px);letter-spacing:.04em;margin-bottom:18px}
+.intro{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:6vw;margin:60px 0 40px}
+.intro p{max-width:640px}
+.suggest{padding:10px 0 10px 28px;border-left:1px solid #a5a08f}
+.suggest strong{display:block;letter-spacing:.15em;margin-bottom:9px;font-weight:500;color:#795c33}
+.note{font-size:13px;color:#62685c;margin-bottom:24px}
+.group{margin:40px 0 78px}
+.group h2{display:flex;align-items:center;gap:20px;font-size:24px}
+.group h2:after{content:"";height:1px;background:var(--line);flex:1}
+.entries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.7vw;margin-top:23px}
+article{display:flex;flex-direction:column}
+.visual{aspect-ratio:4/4.75;background:#314448;position:relative;color:white;display:flex;flex-direction:column;justify-content:space-between;padding:6%;isolation:isolate;overflow:hidden}
+.photo{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2}
+.visual:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#10192150,transparent 25%,transparent 40%,#0b1828aa)}
+.visual .brand{font:clamp(11px,1vw,18px) Georgia,serif;letter-spacing:.25em}
+.visual .caption{font:clamp(32px,3.7vw,62px)/1 Georgia,serif;letter-spacing:-.055em}
+.visual .caption i{display:block}
+.visual small{font:10px Arial;letter-spacing:.12em;border:1px solid #ffffff9e;padding:6px 10px}
+.visual .inside{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:11px;letter-spacing:.11em}
+.v2,.v5,.v8,.v11{padding:0;background:#e3d7be;color:#342e22}
+.v2 .photo,.v5 .photo,.v8 .photo,.v11 .photo{height:63%;inset:0 auto auto 0}
+.v2 .brand,.v5 .brand,.v8 .brand,.v11 .brand{margin:6%;color:white;text-shadow:0 1px 5px #252216}
+.v2 .caption,.v5 .caption,.v8 .caption,.v11 .caption{font-size:clamp(20px,2.2vw,38px);padding:0 6% 6%}
+.v2 .inside,.v5 .inside,.v8 .inside,.v11 .inside{margin-top:10px}
+.visual small{border-color:currentColor}
+.v2:after,.v5:after,.v8:after,.v11:after{content:none}
+.v3,.v6,.v9,.v12{text-align:center;align-items:center}
+.v3 .caption,.v6 .caption,.v9 .caption,.v12 .caption{margin-bottom:12%;font-style:italic}
+.v3 .inside,.v6 .inside,.v9 .inside,.v12 .inside{justify-content:center;gap:20px}
+.v4 .caption,.v10 .caption,.v5 .caption{font-family:Arial,sans-serif;letter-spacing:-.055em}
+.v5{background:#fff;color:#192027}
+.v5 .brand{color:#1b2631;text-shadow:none;font-family:Arial}
+.v8{background:#3b3325;color:#ffebc8}
+.v11{background:#974523;color:#ffe2ba}
+.v9 .caption{letter-spacing:.08em;font-size:clamp(21px,2.4vw,39px);text-transform:uppercase}
+.v10 .caption{font-weight:600}
+.between{font-size:12px;letter-spacing:.12em;margin:20px 0 10px}
+.tones{display:flex;gap:4px}
+.tones i{width:28px;height:13px}
+h3{font-size:clamp(20px,1.9vw,33px)}
+.hotel{font:italic 18px/1.35 Georgia,serif;margin:7px 0 13px}
+.desc{font-size:15px;color:#41493f;margin-bottom:20px}
+.links{border-top:1px solid var(--line);margin-top:auto;padding-top:13px;font-size:14px}
+.shortlist{background:var(--ink);color:var(--paper);position:sticky;bottom:0;padding:15px 5vw;box-shadow:0 -10px 24px #201c1010;z-index:3}
+.shortlist button{border-color:var(--paper);margin-left:10px}
+.shortlist button:hover{background:var(--paper);color:var(--ink)}
+.shortlist button:disabled{opacity:.6;cursor:default}
+#selection{overflow-wrap:anywhere}
+@media screen and (max-width:880px){
+ .intro{grid-template-columns:1fr;gap:24px;margin:32px 0}
+ .entries{grid-template-columns:1fr 1fr;gap:40px 4vw}
+ .group{margin:34px 0 50px}
+ .visual .inside{font-size:9px}
+ .v2 .caption,.v5 .caption,.v8 .caption,.v11 .caption{font-size:5vw}
+ .v2 .inside,.v5 .inside,.v8 .inside,.v11 .inside{display:none}
+}
+@media screen and (max-width:640px){
+ header{font-size:12px;padding-block:20px}.logo{font-size:15px}
+ .entries{grid-template-columns:1fr}.visual{aspect-ratio:1/1}.visual .caption{font-size:11vw}.v9 .caption{font-size:8vw}
+ .v2 .caption,.v5 .caption,.v8 .caption,.v11 .caption{font-size:7.5vw}
+ .visual .brand{font-size:14px}.between{margin-top:14px}h3{font-size:26px}
+ .shortlist{font-size:13px;gap:6px}.shortlist button{margin-left:5px;padding:7px 9px}
+ .shortlist div{flex-shrink:0}
+}
+@page{size:340mm 262mm;margin:12mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header,main{padding:0}
+ header{padding-bottom:10px}
+ .intro{margin:16px 0 9px}
+ .intro h1{font-size:34px;margin-bottom:5px}
+ .intro p,.suggest{font-size:14px}
+ .note{margin-bottom:10px}
+ .group{margin:12px 0 0;break-after:page}
+ .group:last-child{break-after:auto}
+ .entries{margin-top:15px;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.intro{grid-template-columns:1.5fr 1fr}.visual .caption{font-size:42px}.v9 .caption{font-size:31px}.v2 .caption,.v5 .caption,.v8 .caption,.v11 .caption{font-size:27px;padding-bottom:4%}.v2 .inside,.v5 .inside,.v8 .inside,.v11 .inside{margin-top:7px}.visual .brand{font-size:13px}
+ .visual{aspect-ratio:auto;height:446px}
+ .group:first-child .visual{height:340px}
+ .between{margin:11px 0 4px}
+ .links{padding-top:8px}
+ .links:after{content:"CLOUDSTAY";font:11px Georgia,serif;letter-spacing:3px}
+ .desc{margin-bottom:14px}
+ .shortlist,button{display:none!important}
+}
+</style>
+</head>
+<body>
+<header><span class="logo">CLOUDSTAY</span><span>特卡波湖　/　风格选集</span></header>
+<main>
+<section class="intro">
+ <div><h1>湖边的十二种想象</h1><p>从全球 12 家野奢酒店与品牌中选出灵感，分别试做 Cloudstay 的封面。挑选喜欢的编号，可以自由组合首屏、选房与旅途体验。</p></div>
+ <div class="suggest"><strong>主推组合　01 ＋ 02 ＋ 03</strong>先让旅客看到黄昏回家时的一盏灯，再用客厅窗景帮助他们选房。入夜后，把镜头交给特卡波的星空。</div>
+</section>
+<p class="note">以下为原创概念排版与 AI 示意图，不是酒店官网截图或实际房源。当前网络限制了官网访问，链接与页面设计尚未实时核验。</p>
+<div id="catalog"></div>
+</main>
+<div class="shortlist"><span id="selection" aria-live="polite"></span><div><button id="clear">清空</button><button id="copy">复制选择</button></div></div>
+<script>
+const groups=['01　把南岛的光留在首页','02　让建筑与地貌相遇','03　走近房间里的细节','04　让旅客选自己的旅程']
+const entries=[
+ ['湖畔暮色','The Lindis','新西兰 · 阿胡里里谷','www.thelindis.com','Lake Tekapo','Hideaways','以顺着地势起伏的建筑为灵感。让山脊和屋顶在画面里相接，左侧只留两行大字。日落暖灯与冰蓝湖水，是最适合社交平台分享的封面。','23384b d99c64 f7edda','lake',74],
+ ['一扇窗的风景','Tierra Patagonia','智利 · 百内国家公园','tierrahotels.com','A room with','a horizon','借鉴巴塔哥尼亚湖畔的长窗与浅木。用奶油色留白托住横幅照片，每套房都从沙发高度拍向窗外，让客人看清各自的湖景。','cab391 568c98 eee1c9','ridge',57],
+ ['南半球的星夜','Longitude 131°','澳大利亚 · 乌鲁鲁','longitude131.com.au','Under','southern skies','把荒漠观星的浪漫带到麦肯齐暗夜保护区。用深蓝背景、纤细的斜体和一小片灯火。观星攻略旁可直接查看住宿日期。','0c192f 34507a eab67c','pine',70],
+ ['抵达的仪式','Minaret Station','新西兰 · 南阿尔卑斯山','minaretstation.com','The road','home','取意偏远高山牧场的抵达过程。用蜿蜒的道路引导下滑，依次展示沿途、停车位和入户。把自驾客最关心的路线放到选房之前。','ae864e 485468 e7dfc9',1,0],
+ ['海岸美术馆','Fogo Island Inn','加拿大 · 纽芬兰','fogoislandinn.ca','A study','in stillness','白色建筑与岩石海岸给了这版锋利的轮廓。用干净的无衬线字、冷白大留白和建筑正面照，像翻阅一册南岛建筑年鉴。','39434d a9b1bf ffffff',1,1],
+ ['水岸弧线','Saffire Freycinet','澳大利亚 · 塔斯马尼亚','www.saffire-freycinet.com.au','Follow','the shoreline','从海湾轮廓取材，让湖岸线带出房源所在街区。航拍图和步行时间一起出现，让旅客分清临湖、看湖和步行到湖边的区别。','174a48 148583 e3d7bd',1,2],
+ ['林间微光','Clayoquot Wilderness Lodge','加拿大 · 温哥华岛','clayoquotwildernesslodge.com','Into','the pines','用森林绿和暖灯表现住进树丛里的感觉。先给一张傍晚外景，再推进到炉火边的座椅，适合有庭院或林景的住宅。','1c3028 89623a f5c485',2,0],
+ ['大地与手作','Singita','非洲南部与东部','singita.com','A quieter','kind of luxury','以自然材质为主角。深咖啡色纸面搭配黄铜、羊毛和木纹特写，把屋主挑选的物件穿插在客厅与卧室之间。','463526 95673b f1d5a5',2,1],
+ ['湖上日记','&Beyond','非洲及其他目的地','www.andbeyond.com','Out on','the lake','以一次户外体验作为入口。用清晨、午后和入夜三个时间段串起散步与观星，再列出附近适住的房源，让游记直接连到预订。','354a51 889999 d5e3e4',2,2],
+ ['从地图出发','Wilderness','非洲南部与东部','www.wildernessdestinations.com','Find','your place','从多营地旅行的选址需求出发。把高空地貌照切到简洁的街区地图，日期和人数持续保留。适合几十套房源同时上线。','22464b 9f8a48 eaca75',3,0],
+ ['赤土暖阳','Zannier Hotels · Omaanda','纳米比亚 · 霍马斯','www.zannierhotels.com','Earth','and shelter','把暖色泥墙与斜射的光换成南岛草坡、木板和壁炉。用赭石色衬底、低饱和暖调照片，让冬季入住的温度可见。','954328 d99152 ffe0b9',3,1],
+ ['两个人的山谷','Awasi Patagonia','智利 · 巴塔哥尼亚','awasi.com','Just','the two of you','从独栋别墅的私密感切入。山景中只留两张椅子，页面先问同行人数，再推荐合适的卧室与起居空间，适合纪念日旅行。','221b17 7d533a c79a86',3,2],
+]
+const number=i=>String(i+1).padStart(2,'0')
+const asset=name=>(name.startsWith('sheet')?'./images/':'../public/images/')+name+'.webp'
+function render(entry,i){
+ const [title,hotel,place,site,line,italic,description,palette,photo,pos]=entry
+ const sheet=typeof photo==='number'
+ // Each contact sheet contains three equal portrait photographs.
+ const position=sheet?pos*50:pos
+ const source=asset(sheet?'sheet'+photo:photo)
+ return `<article>
+   <div class="visual v${i+1}">
+     <div class="photo" style="background:url('${source}') ${position}% center / ${sheet?'300.8% auto':'cover'} no-repeat"></div>
+     <span class="brand">CLOUDSTAY</span>
+     <div class="caption">${line}<i>${italic}</i><div class="inside">LAKE TEKAPO <small>Book a stay ↗</small></div></div>
+   </div>
+   <div class="between"><span>${number(i)}　/　${place}</span><div class="tones">${palette.split(' ').map(c=>'<i style="background:#'+c+'"></i>').join('')}</div></div>
+   <h3>${title}</h3><p class="hotel">${hotel}</p>
+   <p class="desc">${description}</p>
+   <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://${site}/">参考官网 ↗</a><button data-id="${i}">选入方案</button></div>
+ </article>`
+}
+document.querySelector('#catalog').innerHTML=groups.map((g,k)=>'<section class="group"><h2>'+g+'</h2><div class="entries">'+entries.slice(k*3,k*3+3).map((entry,j)=>render(entry,k*3+j)).join('')+'</div></section>').join('')
+const selected=new Set()
+const buttons=document.querySelectorAll('[data-id]')
+const summary=document.querySelector('#selection'),copy=document.querySelector('#copy'),clear=document.querySelector('#clear')
+const names=()=>[...selected].map(i=>number(i)+' '+entries[i][0]).join(' ＋ ')
+function update(){
+ buttons.forEach((btn,i)=>{
+   btn.setAttribute('aria-pressed',selected.has(i))
+   btn.textContent=selected.has(i)?'已选 ✓':'选入方案'
+ })
+ summary.textContent=selected.size?'已选　'+[...selected].map(number).join(' ＋ '):'选择喜欢的封面，可多选'
+ copy.disabled=clear.disabled=!selected.size
+ copy.textContent='复制选择'
+}
+buttons.forEach((btn,i)=>btn.onclick=()=>{if(selected.has(i))selected.delete(i);else selected.add(i);update()})
+clear.onclick=()=>{selected.clear();update()}
+copy.onclick=async()=>{
+ const text='Cloudstay，我想选 '+names()
+ try{
+   await navigator.clipboard.writeText(text)
+   copy.textContent='已复制 ✓'
+ } catch {window.prompt('请复制你的选择',text)}
+}
+update()
+</script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+header nav [aria-current='page']:after {
+  transform: scaleX(1);
+}
+@media (min-width: 931px) {
+  header nav {
+    left: 53%;
+    gap: clamp(22px, 2.95vw, 62px);
+  }
+  header .mobileOnly {
+    display: none;
+  }
+}
+@media (min-width: 931px) and (max-width: 1100px) {
+  header nav {
+    left: 51%;
+  }
+}
+@media (max-width: 930px) {
+  header nav.expanded {
+    max-height: calc(100svh - 110px);
+    overflow: auto;
+    box-shadow: 0 14px 30px #1f2c3425;
+  }
+}
+.servicePage {
+  padding-bottom: 0;
+}
+.guestPage {
+  display: grid;
+  grid-template-columns: 1.21fr 1fr;
+  gap: 5vw;
+  padding: 2.25vw 2vw 2.25vw 0;
+  align-items: center;
+  min-height: 64vh;
+}
+.guestPhoto {
+  align-self: stretch;
+  position: relative;
+  min-height: min(42vw, 750px);
+}
+.guestPhoto img {
+  height: 100%;
+  position: absolute;
+  width: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.guestContent {
+  padding: 3vw 0;
+  font-size: clamp(16px, 1.34vw, 23px);
+}
+.guestContent h1 {
+  font-size: clamp(64px, 7.1vw, 132px);
+  font-style: italic;
+  line-height: 1;
+  margin-bottom: 0.27em;
+}
+html:lang(zh-CN) .guestContent h1 {
+  font-size: clamp(38px, 4.2vw, 76px);
+  font-style: normal;
+  margin-bottom: 0.52em;
+}
+.guestContent h2 {
+  font-size: 1.8em;
+}
+.guestContent p {
+  line-height: 1.55;
+  margin: 0 0 1.4em;
+}
+.guestContent form {
+  margin-top: 1.5em;
+}
+.guestContent label {
+  font-size: clamp(14px, 1.01vw, 18px);
+  letter-spacing: 0.01em;
+}
+.guestContent input,
+.guestContent textarea {
+  border: 1px solid #b9ad9c;
+  margin: 0.42em 0 1.08em;
+  padding: 0.76em 0.9em;
+  font-size: clamp(16px, 1.14vw, 22px);
+  border-radius: 0;
+}
+.guestContent input::placeholder {
+  color: #776f64;
+}
+.guestContent [role='alert'] {
+  font-size: 16px;
+  margin: 10px 0;
+}
+.guestContent small {
+  font-size: 14px;
+  line-height: 1.55;
+  display: block;
+}
+.guestContent .darkButton {
+  margin-top: 0.64em;
+  font-size: clamp(22px, 1.8vw, 32px);
+  padding: 0.63em;
+}
+.guestContent .helpFoot {
+  margin-top: 2em;
+  border-top: 1px solid var(--rule);
+  padding-top: 1em;
+  font-size: 0.94em;
+}
+.helpFoot a,
+.textAction,
+.resultActions button,
+.siteFooter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+}
+.resultActions button svg,
+.helpFoot svg,
+.textAction svg {
+  width: 1.1em;
+}
+.guestContent .helpFoot a:hover,
+.textAction:hover,
+.resultActions button:hover,
+.guestContent .link:hover {
+  color: #886244;
+}
+.questions {
+  margin-top: 1.6em;
+}
+.questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+  cursor: pointer;
+  line-height: 1.4;
+  list-style: none;
+  padding: 1.1em 0;
+}
+.questions summary::-webkit-details-marker {
+  display: none;
+}
+.questions details[open] svg {
+  transform: rotate(45deg);
+}
+.questions details,
+.questions section {
+  border-top: 1px solid var(--rule);
+}
+.questions section h2 {
+  font-size: 1.5em;
+  margin: 1em 0 0.5em;
+}
+.questions p {
+  font-size: clamp(15px, 1.15vw, 20px);
+  line-height: 1.75;
+  color: #635547;
+}
+.stayResult dl {
+  font-size: clamp(15px, 1.15vw, 21px);
+  font-variant-numeric: tabular-nums;
+}
+.stayResult dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.7em 0;
+  border-bottom: 1px solid var(--rule);
+}
+.stayResult dd {
+  font-weight: 550;
+  margin: 0;
+}
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 1.8em 0 1.2em;
+  font-size: 15px;
+}
+.cancelPrompt p {
+  margin: 1.2em 0 0;
+}
+.cancelPrompt .darkButton {
+  margin-bottom: 1em;
+}
+.siteFooter {
+  display: grid;
+  grid-template-columns: 2.45fr 1fr 1fr 1fr auto;
+  align-items: start;
+  gap: 3.4vw;
+  line-height: 1.5;
+  font-size: clamp(14px, 1.04vw, 20px);
+  padding-top: 4.3vw;
+  padding-bottom: 2vw;
+}
+.siteFooter > div:not(.footerLegal) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55em;
+  align-items: start;
+}
+.siteFooter .footerBrand {
+  border-right: 1px solid #ffffff45;
+  align-self: stretch;
+  justify-content: center;
+  padding-right: 2em;
+}
+.siteFooter .footerBrand span {
+  font-size: clamp(11px, 0.83vw, 17px);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  margin-top: 0.8em;
+  opacity: 0.85;
+}
+.siteFooter .wordmark {
+  font-size: clamp(17px, 1.64vw, 32px);
+}
+.siteFooter h3,
+html:lang(zh-CN) .siteFooter h3 {
+  font:
+    500 clamp(11px, 0.84vw, 17px)/1.4 Sans,
+    sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.7em;
+}
+.siteFooter a:not(.wordmark) {
+  opacity: 0.85;
+}
+.siteFooter a:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.siteFooter button {
+  font-size: 1.08em;
+  white-space: nowrap;
+}
+.siteFooter button:after {
+  display: none;
+}
+.siteFooter button:hover {
+  opacity: 0.75;
+}
+.footerLegal {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: end;
+  gap: 2.2em;
+  align-items: center;
+  border-top: 1px solid #ffffff35;
+  padding-top: 1.6em;
+  font-size: 0.9em;
+}
+.footerLegal span {
+  margin-right: auto;
+  opacity: 0.7;
+}
+@media (max-width: 1100px) {
+  .siteFooter {
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: 30px;
+  }
+  .siteFooter button {
+    justify-self: start;
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .footerLegal {
+    grid-row: 2;
+    grid-column: 2/-1;
+    padding-top: 0;
+    border: 0;
+  }
+  header nav {
+    gap: 2vw;
+  }
+}
+@media (max-width: 850px) {
+  .guestPage {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 4.5vw;
+    padding: 4vw 0;
+  }
+  .guestContent h1 {
+    font-size: 52px;
+  }
+  .guestContent .contact {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .siteFooter {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 42px var(--edge) 20px;
+  }
+  .siteFooter .footerBrand {
+    border-right: 0;
+    grid-column: 1/3;
+    grid-row: 1;
+  }
+  .siteFooter button {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: center;
+  }
+  .footerLegal {
+    grid-row: 3;
+    grid-column: 1/-1;
+    padding-top: 1.4em;
+    border-top: 1px solid #ffffff35;
+  }
+}
+@media (max-width: 690px) {
+  .guestPage {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 29px;
+    padding: 20px 0 44px;
+    min-height: 0;
+  }
+  .guestPhoto {
+    min-height: 0;
+    height: clamp(155px, 48vw, 245px);
+  }
+  .guestContent {
+    padding: 0;
+  }
+  .guestContent h1 {
+    font-size: clamp(48px, 12vw, 64px);
+  }
+  html:lang(zh-CN) .guestContent h1 {
+    font-size: 33px;
+  }
+  .guestContent .helpFoot {
+    margin-top: 1.6em;
+  }
+  .siteFooter {
+    gap: 28px 14px;
+    font-size: 13px;
+  }
+  .siteFooter .wordmark {
+    font-size: 15px;
+  }
+  .siteFooter .footerBrand {
+    padding: 0;
+  }
+  .siteFooter .footerBrand span {
+    letter-spacing: 0.05em;
+    font-size: 10px;
+  }
+  .siteFooter button {
+    font-size: 13px;
+    gap: 2px;
+  }
+  .siteFooter h3 {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .footerLegal {
+    font-size: 11px;
+    gap: 14px;
+  }
+  .siteFooter button svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+  main:has(.servicePage) + .siteFooter {
+    padding-bottom: 24px;
+  }
+}
+@media (max-width: 365px) {
+  .siteFooter .wordmark {
+    font-size: 13px;
+  }
+  .siteFooter {
+    font-size: 12px;
+    gap: 24px 9px;
+  }
+  .siteFooter .footerBrand span {
+    font-size: 9px;
+  }
+  .siteFooter h3 {
+    font-size: 9px;
+  }
+  .footerLegal {
+    gap: 7px;
+  }
+}
+@media print {
+  body:has(.stayResult) :is(.guestPhoto, header, .siteFooter, .helpFoot, fieldset, #demo-bar) {
+    display: none;
+  }
+  body:has(.stayResult) .guestPage {
+    display: block;
+  }
+  .stayResult:before {
+    content: 'Cloudstay · Lake Tekapo';
+  }
+}
+.reference {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--rule);
+  padding-block: 6px;
+  font-size: 15px;
+}
+.reference strong {
+  user-select: all;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.reference button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 42px;
+  margin-left: auto;
+  font-size: 14px;
+}
+.reference button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

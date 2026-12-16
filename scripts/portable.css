@@ -1,0 +1,62 @@
+:root {
+  --demo-bar-height: 35px;
+  scroll-padding-top: var(--demo-bar-height);
+}
+body {
+  padding-top: var(--demo-bar-height);
+}
+#demo-bar {
+  position: fixed;
+  z-index: 9999;
+  inset: 0 0 auto;
+  height: var(--demo-bar-height);
+  background: #183030;
+  color: #f5f0e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font:
+    400 13px/1.2 Sans,
+    'PingFang SC',
+    sans-serif;
+  letter-spacing: 0.025em;
+}
+#demo-switch {
+  font: inherit;
+  color: #fff8ed;
+  border-left: 1px solid #819491;
+  padding: 0 0 0 24px;
+  cursor: pointer;
+}
+#demo-switch:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#root .hero {
+  height: calc(100svh - var(--demo-bar-height));
+}
+@media (max-width: 600px) {
+  #demo-bar {
+    font-size: 11px;
+    gap: 10px;
+    letter-spacing: 0;
+  }
+  #demo-switch {
+    padding-left: 10px;
+  }
+}
+@media print {
+  #demo-bar {
+    display: none;
+  }
+  body {
+    padding-top: 0;
+  }
+}
+@media (min-width: 1111px) {
+  #root .ofs-work aside {
+    top: var(--demo-bar-height);
+    height: calc(100dvh - var(--demo-bar-height));
+  }
+}

@@ -1,0 +1,233 @@
+.journalPage {
+  --space: clamp(50px, 6vw, 120px);
+  --inset: 3.4vw;
+  padding-top: clamp(34px, 4.4vw, 86px);
+  padding-bottom: clamp(38px, 4vw, 80px);
+  font-size: clamp(16px, 1.33vw, 24px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.journalPage img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.journalPage h1 {
+  font-size: clamp(64px, 7.5vw, 166px);
+  line-height: 1;
+}
+.journalPage h1 em {
+  display: inline;
+  transform: none;
+  margin: 0;
+  font-size: 1em;
+}
+.journalPage h2 {
+  font-size: clamp(38px, 4vw, 78px);
+  line-height: 1.05;
+}
+.journalPage .label {
+  margin-bottom: 0.7em;
+  font-size: clamp(12px, 1vw, 18px);
+}
+.journalPage p + p {
+  margin-top: 1em;
+}
+.journalOpening,
+.journalMorning,
+.journalSplit {
+  display: grid;
+  align-items: center;
+  gap: var(--inset);
+}
+.journalOpening {
+  grid-template-columns: 1.1fr 1fr;
+  margin: 0 var(--inset) 4.6vw 1vw;
+}
+.journalOpening p,
+.journalMorning p,
+.journalSummit div,
+.journalPrivacy div {
+  border-left: 1px solid var(--rule);
+  padding-left: var(--inset);
+}
+.journalPage .journalShore {
+  aspect-ratio: 2.8;
+  object-position: 76% 50%;
+}
+.journalMorning {
+  grid-template-columns: 2fr 3fr;
+  margin: 3.5vw var(--inset) 0;
+}
+.journalSplit {
+  margin-top: var(--space);
+}
+.journalSplit h2 {
+  margin-bottom: 0.45em;
+}
+.journalSummit {
+  grid-template-columns: 1.35fr 1fr;
+}
+.journalStars {
+  grid-template-columns: 1fr 1.35fr;
+  scroll-margin-top: 5vw;
+}
+.journalStars img {
+  order: 1;
+  object-position: 80% 50%;
+}
+.journalStars div {
+  padding-left: var(--inset);
+}
+.journalStars img,
+.journalSummit img {
+  height: 100%;
+  min-height: 28vw;
+  aspect-ratio: 1.85;
+}
+.journalStory {
+  margin-top: 0;
+  padding-left: 2vw;
+  grid-template-columns: 1fr 1.1fr;
+}
+.journalStory h1 {
+  font-size: clamp(72px, 8.5vw, 188px);
+  margin-bottom: 0.36em;
+}
+.journalStory img {
+  aspect-ratio: 4/5;
+}
+.journalPrivacy {
+  grid-template-columns: 1fr 1.2fr;
+  margin-inline: 2vw;
+}
+.journalPrivacy img {
+  aspect-ratio: 1.16;
+}
+.journalLink {
+  display: block;
+  width: fit-content;
+  padding-block: 0.35em;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+  text-decoration-thickness: 1px;
+}
+.journalLink:hover {
+  text-decoration-thickness: 2px;
+}
+.journalPrivacy .journalLink {
+  margin: 1.25em 0 0 auto;
+}
+.journalCta {
+  margin-top: var(--space);
+  border-top: 1px solid var(--rule);
+  padding-top: clamp(30px, 3.4vw, 70px);
+  display: flex;
+  gap: var(--inset);
+  align-items: center;
+}
+.journalCta h2 {
+  margin-right: auto;
+}
+.journalCta .darkButton {
+  margin: 0;
+  width: fit-content;
+  padding-inline: 1.6em;
+  font-size: clamp(20px, 1.66vw, 32px);
+}
+.journalPage:lang(zh-CN) {
+  line-height: 1.9;
+}
+.journalPage:lang(zh-CN) h1 {
+  font-size: clamp(44px, 5.7vw, 120px);
+  line-height: 1.3;
+}
+.journalPage:lang(zh-CN) h2 {
+  font-size: clamp(27px, 3.2vw, 68px);
+  line-height: 1.35;
+}
+@media (max-width: 940px) {
+  .journalOpening {
+    margin-inline: 0;
+  }
+  .journalStars,
+  .journalSummit,
+  .journalStory,
+  .journalPrivacy {
+    grid-template-columns: 1fr 1fr;
+    margin-inline: 0;
+    padding-left: 0;
+  }
+  .journalStars div {
+    padding-left: 0;
+  }
+  .journalStory img,
+  .journalPrivacy img {
+    height: 100%;
+  }
+}
+@media (max-width: 740px) {
+  .journalPage {
+    --inset: 0px;
+  }
+  .journalOpening,
+  .journalMorning,
+  .journalSplit {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 23px;
+  }
+  .journalPage h1 {
+    font-size: clamp(45px, 12.8vw, 72px);
+  }
+  .journalPage:lang(zh-CN) h1 {
+    font-size: clamp(36px, 10vw, 56px);
+  }
+  .journalPage .journalShore {
+    aspect-ratio: 1.22;
+  }
+  .journalOpening {
+    margin-bottom: 26px;
+    gap: 16px;
+  }
+  .journalMorning {
+    margin-top: 23px;
+    gap: 15px;
+  }
+  .journalPage .journalSplit img {
+    order: -1;
+    height: auto;
+    aspect-ratio: 1.35;
+  }
+  .journalOpening p,
+  .journalMorning p,
+  .journalSummit div,
+  .journalPrivacy div {
+    border: none;
+  }
+  .journalStory {
+    display: block;
+  }
+  .journalPage .journalStory img {
+    margin-top: 28px;
+    aspect-ratio: 1;
+  }
+  .journalStory br {
+    display: none;
+  }
+  .journalStory h1 {
+    margin-bottom: 18px;
+  }
+  .journalCta {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px 6px;
+  }
+  .journalCta h2 {
+    width: 100%;
+  }
+  .journalCta .darkButton {
+    padding-inline: 0.9em;
+  }
+}
