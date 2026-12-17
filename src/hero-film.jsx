@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { image, media, useText } from './ui'
 
-export function HeroFilm({ id, suspended }) {
+export function HeroFilm({ id, suspended, onNext }) {
   const [motion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'))
   const [enabled, setEnabled] = useState(() => !motion.matches && !navigator.connection?.saveData)
   useEffect(() => {
@@ -14,10 +14,18 @@ export function HeroFilm({ id, suspended }) {
   }, [motion])
 
   // Keep the visitor's pause choice across slides, but only mount one decoder.
-  return <Film key={id} id={id} enabled={enabled && !suspended} setEnabled={setEnabled} />
+  return (
+    <Film
+      key={id}
+      id={id}
+      enabled={enabled && !suspended}
+      setEnabled={setEnabled}
+      onNext={onNext}
+    />
+  )
 }
 
-function Film({ id, enabled, setEnabled }) {
+function Film({ id, enabled, setEnabled, onNext }) {
   const t = useText()
   const video = useRef(null)
   const ring = useRef(null)
@@ -71,9 +79,9 @@ function Film({ id, enabled, setEnabled }) {
         preload="none"
         autoPlay={autoPlay}
         muted
-        loop
         playsInline
         aria-hidden="true"
+        onEnded={autoPlay ? onNext : undefined}
         onPlaying={() => setState('playing')}
         onPause={() => setState((s) => (s === 'playing' ? 'paused' : s))}
         onError={() => setState('error')}

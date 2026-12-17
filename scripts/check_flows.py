@@ -58,7 +58,7 @@ def test_hero(page):
     toggle.click()
     expect(toggle).to_have_accessible_name("暂停影片")
     page.wait_for_function("document.querySelector('video').currentTime > 0.25")
-    assert video.evaluate("v => v.loop && v.playsInline && v.muted && v.videoWidth > 0")
+    assert video.evaluate("v => !v.loop && v.playsInline && v.muted && v.videoWidth > 0")
     toggle.click()
     expect(toggle).to_have_accessible_name("播放影片")
     page.locator(".hero .slides button").last.click()
@@ -67,12 +67,17 @@ def test_hero(page):
     page.emulate_media(reduced_motion="no-preference")
     page.goto(origin+"/?lang=en")
     expect(toggle).to_have_accessible_name("Pause film")
-    for name in ("lake", "ridge", "pine"):
+    sequence = ("lake", "ridge", "pine", "lake")
+    for i, name in enumerate(sequence):
         expect(video).to_have_attribute("src", "/films/"+name+".mp4")
         page.wait_for_function("document.querySelector('video').currentTime > 0.25")
         assert video.evaluate("v => !v.paused && v.autoplay && v.muted")
-        if name != "pine":
-            page.locator(".hero .slides button").last.click()
+        expect(page.locator(".hero img.landscape.active")).to_have_count(1)
+        expect(page.locator(".hero img.landscape.active."+name)).to_be_visible()
+        expect(page.locator(".hero .slides > span").first).to_contain_text(f"0{i % 3 + 1}")
+        if i < len(sequence) - 1:
+            # Seek close to the end and let the browser emit the actual ended event.
+            video.evaluate("v => { v.currentTime = v.duration - 0.2 }")
     page.locator("header .creamButton").click()
     expect(page.locator("dialog")).to_be_visible()
     page.wait_for_function("document.querySelector('video').paused")
@@ -80,7 +85,7 @@ def test_hero(page):
     expect(toggle).to_have_accessible_name("Pause film")
     page.emulate_media(reduced_motion="reduce")
     expect(toggle).to_have_accessible_name("Play film")
-    print("OK: autoplay, motion preferences, pause, slides and booking drawer")
+    print("OK: automatic three-film cycle, motion preferences, pause, slides and booking drawer")
 
 
 def test_booking(guest,office,token):

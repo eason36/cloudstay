@@ -289,7 +289,11 @@ function Home({ zh, toggle }) {
               </div>
               <div className="heroBottom">
                 <div className="heroControls">
-                  <HeroFilm id={covers[slide]} suspended={panel === 'booking'} />
+                  <HeroFilm
+                    id={covers[slide]}
+                    suspended={panel === 'booking'}
+                    onNext={() => setSlide((slide + 1) % covers.length)}
+                  />
                   <SlideControls
                     index={slide}
                     setIndex={setSlide}
