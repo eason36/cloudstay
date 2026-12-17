@@ -1,6 +1,8 @@
 import { pages } from '../pages.mjs'
 import { createServer } from 'node:http'
-import { readFile, realpath } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import { pipeline } from 'node:stream/promises'
+import { readFile, realpath, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sharePage } from './social.mjs'
@@ -26,6 +28,28 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
 }
 
+// Media clients (including mobile Safari) can start with a two-byte range probe.
+async function serveFilm(file, req, res, headers) {
+  const { size } = await stat(file)
+  headers['Accept-Ranges'] = 'bytes'
+  const range = req.method === 'GET' && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range)
+  let start = 0
+  let end = size - 1
+  let status = 200
+  if (range && (range[1] || range[2])) {
+    start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]))
+    if (range[1] && range[2]) end = Math.min(end, Number(range[2]))
+    if (start > end) {
+      return res.writeHead(416, { ...headers, 'Content-Range': 'bytes */' + size }).end()
+    }
+    status = 206
+    headers['Content-Range'] = `bytes ${start}-${end}/${size}`
+  }
+  res.writeHead(status, { ...headers, 'Content-Length': end - start + 1 })
+  if (req.method === 'HEAD' || !size) return res.end()
+  await pipeline(createReadStream(file, { start, end }), res)
+}
+
 export function createApp(root, handleApi = api) {
   return createServer(async (req, res) => {
     const path = req.url.split('?')[0]
@@ -43,21 +67,23 @@ export function createApp(root, handleApi = api) {
         (relative && !extname(relative) && !residenceAt(path) && !Object.hasOwn(pages, path))
       const file = await realpath(resolve(root, extname(relative) ? relative : 'index.html'))
       if (!file.startsWith(root + sep)) return res.writeHead(404).end()
-      let body = await readFile(file)
-      if (file === resolve(root, 'index.html') && body.includes('</head>')) {
-        body = Buffer.from(sharePage(body.toString(), missing ? '/404' : path, req.url.split('?')[1]))
-      }
-      res.writeHead(missing ? 404 : 200, {
+      const headers = {
         'Content-Type': types[extname(file)] || 'application/octet-stream',
-        'Content-Length': body.length,
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'X-Frame-Options': 'SAMEORIGIN',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
         'Cache-Control': file.endsWith('.html') ? 'no-cache' : 'public, max-age=3600',
-      })
+      }
+      if (file.endsWith('.mp4')) return await serveFilm(file, req, res, headers)
+      let body = await readFile(file)
+      if (file === resolve(root, 'index.html') && body.includes('</head>')) {
+        body = Buffer.from(sharePage(body.toString(), missing ? '/404' : path, req.url.split('?')[1]))
+      }
+      res.writeHead(missing ? 404 : 200, { ...headers, 'Content-Length': body.length })
       res.end(body)
     } catch {
+      if (res.headersSent) return res.destroy()
       res.writeHead(404).end()
     }
   })

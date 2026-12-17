@@ -303,6 +303,70 @@ h1 em {
 .heroBottom {
   padding-bottom: 6.6svh;
 }
+.heroControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(22px, 4.9svh, 60px);
+}
+.heroControls .slides {
+  margin: 0 0 0 auto;
+}
+.heroControls video {
+  pointer-events: none;
+}
+.filmToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.78em;
+  font: 500 clamp(19px, 1.55vw, 27px)/1 var(--serif);
+  text-shadow: 0 1px 7px #04192099;
+}
+:lang(zh-CN) .filmToggle {
+  font-size: clamp(14px, 1.12vw, 20px);
+  letter-spacing: 0.12em;
+}
+.filmToggle span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 3.55vw, 59px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0c1b241f;
+  transition: background 0.3s;
+}
+.filmToggle:hover span {
+  background: #ffffff28;
+}
+.filmToggle .lucide {
+  width: 33%;
+  height: 33%;
+  fill: currentColor;
+  stroke-width: 1;
+}
+.filmToggle .lucide-play {
+  transform: translateX(7%);
+}
+.filmDial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  transform: rotate(-90deg);
+  stroke: currentColor;
+}
+.filmDial circle:first-child {
+  stroke-width: 1px;
+  opacity: 0.59;
+}
+.filmDial circle:last-child {
+  stroke-width: 2px;
+  transition: stroke-dashoffset linear;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
 .slides {
   justify-content: flex-end;
   font-size: clamp(14px, 1.26vw, 21px);
@@ -920,6 +984,17 @@ textarea {
   .heroBottom {
     padding-bottom: max(24px, 4svh);
   }
+  .heroControls {
+    margin-bottom: 21px;
+  }
+  .filmToggle {
+    gap: 0.45em;
+    font-size: 17px;
+  }
+  :lang(zh-CN) .filmToggle {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+  }
   .slides {
     margin-bottom: 21px;
     font-size: 14px;
@@ -1055,6 +1130,12 @@ textarea {
   }
   .room img {
     height: 85px;
+  }
+}
+@media (max-width: 365px) {
+  .filmToggle,
+  :lang(zh-CN) .filmToggle {
+    font-size: 0;
   }
 }
 @media (max-width: 380px) {

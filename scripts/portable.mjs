@@ -47,8 +47,8 @@ const adapt = {
     }
     if (id.endsWith('/ui.jsx')) {
       source = source.replace(
-        /export function image\(id\)\s*{[^}]*}/,
-        "export function image(id) {return embedded['/images/'+id+'.webp']}",
+        /export function media\(path\)\s*{[^}]*}/,
+        'export function media(path) {return embedded[path]}',
       )
     }
     if (!pages && id.endsWith('/residence.jsx')) {
@@ -108,9 +108,14 @@ if (chunks.length !== 1 || styles.length !== 1 || result.output.length !== 2) {
 
 if (pages) {
   await mkdir(resolve(dirname(file), 'images'), { recursive: true })
+  await mkdir(resolve(dirname(file), 'films'), { recursive: true })
   await writeFile(resolve(dirname(file), '.nojekyll'), '')
 }
 const images = { '/mark.svg': await asset('mark.svg', 'image/svg+xml') }
+for (const id of ['lake', 'ridge', 'pine']) {
+  const path = 'films/' + id + '.mp4'
+  images['/' + path] = await asset(path, 'video/mp4')
+}
 for (const name of (await readdir(resolve(root, 'public/images'))).sort()) {
   if (!name.endsWith('.webp')) continue
   images['/images/' + name] = await asset('images/' + name, 'image/webp')
@@ -125,7 +130,7 @@ const html = `<!doctype html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src ${pages ? "'self' " : ''}data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; media-src ${pages ? "'self'" : 'data:'}; img-src ${pages ? "'self' " : ''}data: blob:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <title>Cloudstay · ${pages ? 'Lake Tekapo Hideaways' : '离线体验'}</title>
 <meta name="description" content="新西兰特卡波湖畔度假屋 · Cloudstay, Lake Tekapo, New Zealand. 预订演示，仅供体验。">
 ${pages ? '<link rel="preload" href="./images/lake.webp" as="image">' : ''}

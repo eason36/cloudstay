@@ -51,7 +51,7 @@ async function setup(t, token = '') {
     const headers = { authorization: 'Bearer ' + token }
     return data ? post('admin', data, headers) : request('/api/admin', { headers })
   }
-  return { request, search, submit, file, post, admin }
+  return { request, search, submit, file, root, post, admin }
 }
 
 test('concurrent retries return one receipt and never disclose it for altered requests', async (t) => {
@@ -426,4 +426,29 @@ test('direct page links keep their HTTP status and do not publish the design pro
   for (const path of ['/residences/missing', '/404', '/styles.html', '/design/styles.html']) {
     assert.equal((await request(path)).status, 404)
   }
+})
+
+test('MP4 playback supports metadata, range probes, suffixes and seeking', async (t) => {
+  const { request, root } = await setup(t)
+  writeFileSync(join(root, 'film.mp4'), 'abcdefghij')
+  const info = await request('/film.mp4', { method: 'HEAD' })
+  assert.equal(info.headers.get('content-type'), 'video/mp4')
+  assert.equal(info.headers.get('accept-ranges'), 'bytes')
+  assert.equal(info.headers.get('content-length'), '10')
+  assert.equal(await info.text(), '')
+  assert.equal(await (await request('/film.mp4')).text(), 'abcdefghij')
+  for (const [range, contentRange, expected] of [
+    ['0-1', '0-1', 'ab'],
+    ['5-', '5-9', 'fghij'],
+    ['-4', '6-9', 'ghij'],
+    ['7-110', '7-9', 'hij'],
+  ]) {
+    const res = await request('/film.mp4', { headers: { Range: 'bytes=' + range } })
+    assert.equal(res.status, 206)
+    assert.equal(res.headers.get('content-range'), 'bytes ' + contentRange + '/10')
+    assert.equal(await res.text(), expected)
+  }
+  const invalid = await request('/film.mp4', { headers: { Range: 'bytes=10-' } })
+  assert.equal(invalid.status, 416)
+  assert.equal(invalid.headers.get('content-range'), 'bytes */10')
 })

@@ -49,6 +49,40 @@ def inspect_pages(page, language):
         print("OK",page.url,flush=True)
 
 
+def test_hero(page):
+    page.goto(origin+"/?lang=zh")
+    video = page.locator(".hero video")
+    toggle = page.locator(".filmToggle")
+    expect(toggle).to_have_accessible_name("播放影片")
+    assert video.evaluate("v => v.paused && !v.autoplay")
+    toggle.click()
+    expect(toggle).to_have_accessible_name("暂停影片")
+    page.wait_for_function("document.querySelector('video').currentTime > 0.25")
+    assert video.evaluate("v => v.loop && v.playsInline && v.muted && v.videoWidth > 0")
+    toggle.click()
+    expect(toggle).to_have_accessible_name("播放影片")
+    page.locator(".hero .slides button").last.click()
+    expect(video).to_have_attribute("src", "/films/ridge.mp4")
+    assert video.evaluate("v => v.paused && !v.autoplay")
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(origin+"/?lang=en")
+    expect(toggle).to_have_accessible_name("Pause film")
+    for name in ("lake", "ridge", "pine"):
+        expect(video).to_have_attribute("src", "/films/"+name+".mp4")
+        page.wait_for_function("document.querySelector('video').currentTime > 0.25")
+        assert video.evaluate("v => !v.paused && v.autoplay && v.muted")
+        if name != "pine":
+            page.locator(".hero .slides button").last.click()
+    page.locator("header .creamButton").click()
+    expect(page.locator("dialog")).to_be_visible()
+    page.wait_for_function("document.querySelector('video').paused")
+    page.locator("dialog .dismiss").click()
+    expect(toggle).to_have_accessible_name("Pause film")
+    page.emulate_media(reduced_motion="reduce")
+    expect(toggle).to_have_accessible_name("Play film")
+    print("OK: autoplay, motion preferences, pause, slides and booking drawer")
+
+
 def test_booking(guest,office,token):
     email="example@example.org"
     guest.goto(origin+"/?lang=zh")
@@ -141,6 +175,7 @@ if __name__=="__main__":
             browser=pw.chromium.launch(executable_path=shutil.which("chromium"),headless=True)
             desktop=new_page(browser,1440,900)
             mobile=new_page(browser,390,844)
+            test_hero(mobile)
             test_booking(mobile,desktop,token)
             test_price_change(mobile,token)
             restore=mobile.request.post(origin+"/api/admin",headers={"Authorization":"Bearer "+token},

@@ -58,8 +58,11 @@ export function Drawer({ children, close, busy = false }) {
   )
 }
 
+export function media(path) {
+  return path
+}
 export function image(id) {
-  return '/images/' + id + '.webp'
+  return media('/images/' + id + '.webp')
 }
 export function useHouses() {
   const t = useText()

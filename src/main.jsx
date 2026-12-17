@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect, useState, useRef, useLayoutEffect, lazy, Suspense } from 'react'
 import { ArrowUpRight, ArrowDown, ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
 import { Residence, SlideControls } from './residence'
+import { HeroFilm } from './hero-film'
 import { houses, residenceAt } from '../houses.mjs'
 import { Locale, guestHref, useOutside, useHouses, image, useText } from './ui'
 import { Booking, StayFields } from './booking'
@@ -287,11 +288,14 @@ function Home({ zh, toggle }) {
                 </a>
               </div>
               <div className="heroBottom">
-                <SlideControls
-                  index={slide}
-                  setIndex={setSlide}
-                  captions={covers.map((id) => copy[id][0])}
-                />
+                <div className="heroControls">
+                  <HeroFilm id={covers[slide]} suspended={panel === 'booking'} />
+                  <SlideControls
+                    index={slide}
+                    setIndex={setSlide}
+                    captions={covers.map((id) => copy[id][0])}
+                  />
+                </div>
                 <div className="bar">
                   <StayFields {...{ stay, setStay, pick, picker }} />
                   <button className="creamButton search" onClick={search}>

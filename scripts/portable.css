@@ -29,6 +29,19 @@ body {
   padding: 0 0 0 24px;
   cursor: pointer;
 }
+#demo-switch::after {
+  content: '';
+  display: inline-block;
+  width: 0.86em;
+  height: 0.86em;
+  margin-left: 0.4em;
+  vertical-align: -0.04em;
+  background:
+    linear-gradient(currentColor 0 0) top right / 72% 1px,
+    linear-gradient(currentColor 0 0) top right / 1px 72%,
+    linear-gradient(135deg, transparent 45%, currentColor 46% 54%, transparent 55%);
+  background-repeat: no-repeat;
+}
 #demo-switch:hover {
   text-decoration: underline;
   text-underline-offset: 4px;

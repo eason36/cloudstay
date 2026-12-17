@@ -33,7 +33,7 @@ function banner() {
     : zh
       ? '离线体验 · 刷新后数据清空'
       : 'Offline demo · Resets on refresh'
-  switcher.textContent = isAdmin() ? '返回旅客端 ↗' : zh ? '体验房东后台 ↗' : 'Host view ↗'
+  switcher.textContent = isAdmin() ? '返回旅客端' : zh ? '体验房东后台' : 'Host view'
 }
 function route(path, operation) {
   virtualURL.href = new URL(path, virtualURL).href
