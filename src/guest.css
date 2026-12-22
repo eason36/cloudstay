@@ -142,8 +142,30 @@ html:lang(zh-CN) .guestContent h1 {
 .questions summary::-webkit-details-marker {
   display: none;
 }
-.questions details[open] svg {
+.questions summary svg {
+  flex-shrink: 0;
+}
+.questions details[open] summary svg {
   transform: rotate(45deg);
+}
+.questions details {
+  scroll-margin-top: 3rem;
+}
+.questions .answerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7em 1.3em;
+  margin-bottom: 1.3em;
+  font-size: clamp(14px, 1vw, 17px);
+}
+.questions .answerLinks a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  padding-block: 0.3em;
+}
+.questions .answerLinks a:last-child {
+  margin-left: auto;
+  color: #635547;
 }
 .questions details,
 .questions section {

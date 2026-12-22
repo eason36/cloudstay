@@ -3,12 +3,6 @@
 export { request } from './portable-data.mjs'
 
 export const embedded = JSON.parse(document.getElementById('demo-images').textContent)
-const preferences = new Map()
-export const memory = {
-  getItem: (key) => preferences.get(key) ?? null,
-  setItem: (key, value) => preferences.set(key, value),
-}
-
 // A fragment keeps every reload under the repository's Pages subdirectory.
 const pages = import.meta.env.MODE === 'pages'
 const readPath = () => {
@@ -88,9 +82,10 @@ export function startPortable(render) {
     const a = event.target.closest('a')
     if (!a || event.defaultPrevented) return
     const href = a.getAttribute('href')
-    if (!href || href.startsWith('blob:') || href.startsWith('data:')) return
+    if (!href || href.startsWith('https://') || href.startsWith('blob:') || href.startsWith('data:')) return
     event.preventDefault()
-    if (href.startsWith('/') || href.startsWith('#')) switchPage(href)
+    if (href.startsWith('#/')) switchPage(href.slice(1))
+    else if (href.startsWith('/') || href.startsWith('#')) switchPage(href)
   })
   render()
 }

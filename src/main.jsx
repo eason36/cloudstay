@@ -1,4 +1,4 @@
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { useEffect, useState, useRef, useLayoutEffect, lazy, Suspense } from 'react'
 import { ArrowUpRight, ArrowDown, ArrowRight, ChevronDown, Menu, X } from 'lucide-react'
 import { Residence, SlideControls } from './residence'
@@ -10,6 +10,7 @@ import './site.css'
 import './residence.css'
 import './guest.css'
 import { pages } from '../pages.mjs'
+import { guestPathFor, localized, pageHead } from '../search.mjs'
 import { GuestPage } from './guest'
 import { EditorialPage } from './editorial'
 const Office = lazy(() => import('./office'))
@@ -23,7 +24,7 @@ function Wordmark({ link }) {
   )
 }
 
-function Header({ open, zh, toggle, link }) {
+function Header({ open, zh, toggle, link, active }) {
   const t = useText()
   const [menu, setMenu] = useState('')
   const head = useRef()
@@ -44,7 +45,7 @@ function Header({ open, zh, toggle, link }) {
               key={path}
               {...link(path, '', () => setMenu(''))}
               className={['/faq', '/contact'].includes(path) ? 'mobileOnly' : ''}
-              aria-current={location.pathname === path ? 'page' : undefined}
+              aria-current={active === path ? 'page' : undefined}
             >
               {t(label.en, label.zh)}
             </a>
@@ -93,7 +94,7 @@ function Header({ open, zh, toggle, link }) {
   )
 }
 
-function Footer({ link, book }) {
+function Footer({ link, book, year, path }) {
   const t = useText()
   return (
     <footer className="siteFooter">
@@ -117,6 +118,9 @@ function Footer({ link, book }) {
       </div>
       <div>
         <h3>{t('Guest services', '住客服务')}</h3>
+        <a href={guestHref(localized(path, t('zh', 'en')))} hrefLang={t('zh-Hans', 'en')}>
+          {t('简体中文', 'English')}
+        </a>
         <a {...link('/stay')}>{t('Manage booking', '我的预订')}</a>
         <a {...link('/faq')}>{t('FAQs', '常见问题')}</a>
         <a {...link('/contact')}>{t('Contact us', '联系我们')}</a>
@@ -125,7 +129,7 @@ function Footer({ link, book }) {
         {t('Book a stay', '预订住宿')} <ArrowUpRight />
       </button>
       <div className="footerLegal">
-        <span>© {new Date().getFullYear()} Cloudstay</span>
+        <span>© {year} Cloudstay</span>
         <a {...link('/terms')}>{t('Booking terms', '预订条款')}</a>
         <a {...link('/privacy')}>{t('Privacy', '隐私说明')}</a>
       </div>
@@ -136,6 +140,7 @@ function Footer({ link, book }) {
 function useRates(path) {
   const [rates, setRates] = useState({})
   useEffect(() => {
+    if (!path) return
     const controller = new AbortController()
     async function load() {
       try {
@@ -155,46 +160,49 @@ function useRates(path) {
   return [rates, setRates]
 }
 
-function Home({ zh, toggle }) {
+function Home({ zh, toggle, initial, year }) {
   const covers = ['lake', 'ridge', 'pine']
   const [slide, setSlide] = useState(0)
   const [panel, setPanel] = useState('')
-  const [route, setRoute] = useState(() => ({ path: location.pathname, hash: location.hash }))
+  const [route, setRoute] = useState(initial)
   const current = residenceAt(route.path)
-  const guestPath =
-    !current && !['/', '/index.html'].includes(route.path) && !pages[route.path] ? '/404' : route.path
+  const guestPath = guestPathFor(route.path)
   const page = pages[guestPath]
-  const [rates, setRates] = useRates(route.path)
+  const [rates, setRates] = useRates(current || guestPath === '/' || panel === 'booking' ? guestPath : null)
   const lang = zh ? 'zh' : 'en'
   const goTo = (reference) => {
     setPanel('')
     pick('')
-    setRoute({ path: location.pathname, hash: location.hash, reference })
+    setRoute({ path: guestPathFor(location.pathname), hash: location.hash, reference })
   }
   useEffect(() => {
     const onBack = () => {
       const language = new URLSearchParams(location.search).get('lang')
-      if (language === 'zh' || language === 'en') toggle(language === 'zh')
+      toggle(language === 'zh')
       goTo()
     }
     window.addEventListener('popstate', onBack)
     return () => window.removeEventListener('popstate', onBack)
   }, [toggle])
   useLayoutEffect(() => {
-    document.title =
-      current || page
-        ? (current || page)[lang] + ' · Cloudstay'
-        : zh
-          ? 'Cloudstay — 特卡波湖畔隐居'
-          : 'Cloudstay — Lake Tekapo Hideaways'
-  }, [current, page, lang, zh])
+    const root = document.getElementById('root')
+    const { origin, search } = root.dataset
+    if (root.dataset.page === localized(guestPath, lang)) return
+    const meta = pageHead(guestPath, lang, origin, search)
+    document.title = meta.title
+    document.documentElement.lang = meta.locale
+    if (!root.hasAttribute('data-page')) return
+    document.head.querySelectorAll('[data-cloudstay]').forEach((node) => node.remove())
+    document.head.insertAdjacentHTML('beforeend', meta.tags)
+    root.dataset.page = meta.key
+  }, [guestPath, lang])
   useLayoutEffect(() => {
     const target = route.hash ? document.getElementById(route.hash.slice(1)) : null
     if (target) target.scrollIntoView({ behavior: 'instant' })
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [route])
   function link(path, hash = '', after, reference) {
-    const href = path + '?lang=' + lang + hash
+    const href = localized(path, lang) + hash
     return {
       href: guestHref(href),
       onClick(event) {
@@ -217,6 +225,12 @@ function Home({ zh, toggle }) {
   const [picker, pick] = useState('')
   const t = useText()
   const copy = useHouses()
+  function changeLanguage(nextZh) {
+    if (nextZh === zh) return
+    const href = localized(guestPath, nextZh ? 'zh' : 'en') + location.hash
+    history.pushState(null, '', href)
+    toggle(nextZh)
+  }
   function open(name) {
     pick('')
     setPanel(name)
@@ -231,7 +245,7 @@ function Home({ zh, toggle }) {
       <main>
         {page ? (
           <div id="top" className="detailPage servicePage">
-            <Header {...{ open, zh, toggle, link }} />
+            <Header {...{ open, zh, toggle: changeLanguage, link, active: guestPath }} />
             {['/story', '/experiences'].includes(route.path) ? (
               <EditorialPage
                 key={route.path}
@@ -250,7 +264,7 @@ function Home({ zh, toggle }) {
           </div>
         ) : current ? (
           <section id="top" className="detailPage">
-            <Header {...{ open, zh, toggle, link }} />
+            <Header {...{ open, zh, toggle: changeLanguage, link, active: guestPath }} />
             <Residence
               key={current.id}
               house={{ ...current, nightlyNZD: rates[current.id] }}
@@ -271,10 +285,10 @@ function Home({ zh, toggle }) {
                   fetchPriority={i === 0 ? 'high' : 'low'}
                 />
               ))}
-              <Header {...{ open, zh, toggle, link }} />
+              <Header {...{ open, zh, toggle: changeLanguage, link, active: guestPath }} />
               <div className="intro">
                 <h1>
-                  {t('Lake Tekapo', '特卡波湖')}
+                  {t('Lake Tekapo ', '特卡波湖')}
                   <em>{t('Hideaways', '湖畔隐居')}</em>
                 </h1>
                 <p>
@@ -322,7 +336,7 @@ function Home({ zh, toggle }) {
               <div className="homes">
                 {houses.map(({ id, capacity }) => (
                   <a className="home" key={id} {...link('/residences/' + id)}>
-                    <img src={image(id)} alt="" className={id} />
+                    <img src={image(id)} alt="" loading="lazy" className={id} />
                     <span>
                       <strong>{copy[id][0]}</strong>
                       <small className="label">
@@ -339,6 +353,12 @@ function Home({ zh, toggle }) {
                   </a>
                 ))}
               </div>
+              <p className="compareHomes">
+                <a {...link('/faq', '#choose-a-home')}>
+                  {t('Compare bedrooms and guest capacity', '比较卧室数量与可住人数')}
+                  <ArrowUpRight size={17} aria-hidden="true" />
+                </a>
+              </p>
               <p className="notice">
                 {t(
                   'Concept preview. Images, homes and rates are illustrative. Requests are for testing only.',
@@ -367,7 +387,7 @@ function Home({ zh, toggle }) {
           </>
         )}
       </main>
-      <Footer link={link} book={() => open('booking')} />
+      <Footer link={link} year={year} path={guestPath} book={() => open('booking')} />
       {panel === 'booking' && (
         <Booking
           initial={current?.id || ''}
@@ -387,35 +407,25 @@ function App() {
         <Office />
       </Suspense>
     )
-  return <GuestApp />
+  return (
+    <GuestApp
+      initial={{ path: guestPathFor(location.pathname), hash: location.hash }}
+      lang={new URLSearchParams(location.search).get('lang')}
+      year={Number(document.getElementById('root').dataset.year) || new Date().getUTCFullYear()}
+    />
+  )
 }
-function GuestApp() {
-  const [zh, toggle] = useState(() => {
-    const lang = new URLSearchParams(location.search).get('lang')
-    if (lang) return lang === 'zh'
-    try {
-      return localStorage.getItem('cloudstay-lang') === 'zh'
-    } catch {
-      return false
-    }
-  })
-  useEffect(() => {
-    document.documentElement.lang = zh ? 'zh-CN' : 'en-NZ'
-    const url = new URL(location.href)
-    if (url.searchParams.has('lang')) {
-      url.searchParams.set('lang', zh ? 'zh' : 'en')
-      history.replaceState(null, '', url)
-    }
-    try {
-      localStorage.setItem('cloudstay-lang', zh ? 'zh' : 'en')
-    } catch {
-      // Social in-app browsers can disable storage. Keep the in-memory selection.
-    }
-  }, [zh])
+// The URL determines the language on initial render, shared links and history navigation.
+export function GuestApp({ initial, lang, year }) {
+  const [zh, toggle] = useState(lang === 'zh')
   return (
     <Locale.Provider value={zh}>
-      <Home {...{ zh, toggle }} />
+      <Home {...{ zh, toggle, initial, year }} />
     </Locale.Provider>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+if (!import.meta.env.SSR) {
+  const root = document.getElementById('root')
+  if (root.hasChildNodes()) hydrateRoot(root, <App />)
+  else createRoot(root).render(<App />)
+}

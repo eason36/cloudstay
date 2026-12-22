@@ -1,12 +1,12 @@
-import { pages } from '../pages.mjs'
+import { discoverable, guestPathFor, localized, publicOrigin } from '../search.mjs'
 import { createServer } from 'node:http'
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 import { readFile, realpath, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sharePage } from './social.mjs'
-import { residenceAt } from '../houses.mjs'
+import { discoveryFiles } from './discovery.mjs'
 import { api } from './api.mjs'
 
 const types = {
@@ -50,21 +50,42 @@ async function serveFilm(file, req, res, headers) {
   await pipeline(createReadStream(file, { start, end }), res)
 }
 
-export function createApp(root, handleApi = api) {
+export function createApp(root, handleApi = api, config = process.env) {
+  const file = resolve(root, '.prerender.json')
+  const rendered = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+  const origin = publicOrigin(config.PUBLIC_ORIGIN)
+  const mode = rendered?.views['/experiences'] && rendered.views['/experiences?lang=zh']
+    ? config.CLOUDSTAY_SEARCH : 'preview'
+  const files = discoveryFiles(origin, mode)
   return createServer(async (req, res) => {
-    const path = req.url.split('?')[0]
+    const delimiter = req.url.indexOf('?')
+    const path = delimiter < 0 ? req.url : req.url.slice(0, delimiter)
+    const query = delimiter < 0 ? '' : req.url.slice(delimiter + 1)
+    res.setHeader('X-Robots-Tag', 'noindex')
     if (path === '/api' || path.startsWith('/api/')) return handleApi(req, res)
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       return res.writeHead(405, { Allow: 'GET, HEAD' }).end()
     }
     try {
+      if (files.has(path)) {
+        const body = files.get(path)
+        return res.writeHead(200, {
+          'Content-Type': (path.endsWith('.xml') ? 'application/xml' : 'text/plain') + '; charset=utf-8',
+          'Content-Length': Buffer.byteLength(body),
+          'Cache-Control': 'public, max-age=300',
+        }).end(body)
+      }
+      if (path === '/sitemap.xml' || path === '/llms.txt') return res.writeHead(404).end()
       const relative = decodeURIComponent(path).slice(1)
       if (relative.split('/').some((segment) => segment.startsWith('.'))) {
         return res.writeHead(404).end()
       }
-      const missing =
-        path === '/404' ||
-        (relative && !extname(relative) && !residenceAt(path) && !Object.hasOwn(pages, path))
+      const normalized = path === '/index.html' ? '/' : path.replace(/\/$/, '') || '/'
+      if (normalized !== path && path !== '/' && guestPathFor(normalized) !== '/404') {
+        const lang = new URLSearchParams(query).get('lang')
+        return res.writeHead(308, { Location: localized(normalized, lang) }).end()
+      }
+      const missing = !extname(relative) && guestPathFor(path) === '/404'
       const file = await realpath(resolve(root, extname(relative) ? relative : 'index.html'))
       if (!file.startsWith(root + sep)) return res.writeHead(404).end()
       const headers = {
@@ -73,12 +94,20 @@ export function createApp(root, handleApi = api) {
         'Referrer-Policy': 'strict-origin-when-cross-origin',
         'X-Frame-Options': 'SAMEORIGIN',
         'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-        'Cache-Control': file.endsWith('.html') ? 'no-cache' : 'public, max-age=3600',
+        'Cache-Control': file.endsWith('.html') ? 'no-cache'
+          : relative.startsWith('assets/') ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=3600',
       }
       if (file.endsWith('.mp4')) return await serveFilm(file, req, res, headers)
       let body = await readFile(file)
       if (file === resolve(root, 'index.html') && body.includes('</head>')) {
-        body = Buffer.from(sharePage(body.toString(), missing ? '/404' : path, req.url.split('?')[1]))
+        const route = missing ? '/404' : path
+        headers['Content-Language'] = route === '/admin' || new URLSearchParams(query).get('lang') === 'zh'
+          ? 'zh-CN' : 'en-NZ'
+        if (discoverable(route, origin, mode)) res.removeHeader('X-Robots-Tag')
+        body = Buffer.from(sharePage(body.toString(), route, query, origin, mode, rendered))
+      } else if (relative.startsWith('assets/')) {
+        res.removeHeader('X-Robots-Tag')
       }
       res.writeHead(missing ? 404 : 200, { ...headers, 'Content-Length': body.length })
       res.end(body)
@@ -91,7 +120,9 @@ export function createApp(root, handleApi = api) {
 
 if (import.meta.main) {
   const port = Number(process.env.PORT || 3000)
+  const host = process.env.CLOUDSTAY_HOST || '0.0.0.0'
   const root = fileURLToPath(new URL('../dist', import.meta.url))
   await realpath(resolve(root, 'index.html'))
-  createApp(root).listen(port, '0.0.0.0', () => console.log(`Cloudstay listening on port ${port}`))
+  await realpath(resolve(root, '.prerender.json'))
+  createApp(root).listen(port, host, () => console.log(`Cloudstay listening on port ${port}`))
 }

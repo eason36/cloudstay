@@ -3,15 +3,16 @@ import { Pause, Play } from 'lucide-react'
 import { image, media, useText } from './ui'
 
 export function HeroFilm({ id, suspended, onNext }) {
-  const [motion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'))
-  const [enabled, setEnabled] = useState(() => !motion.matches && !navigator.connection?.saveData)
+  const [enabled, setEnabled] = useState(false)
   useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setEnabled(!motion.matches && !navigator.connection?.saveData)
     const reduce = () => {
       if (motion.matches) setEnabled(false)
     }
     motion.addEventListener('change', reduce)
     return () => motion.removeEventListener('change', reduce)
-  }, [motion])
+  }, [])
 
   // Keep the visitor's pause choice across slides, but only mount one decoder.
   return (

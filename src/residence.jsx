@@ -17,6 +17,7 @@ import {
   Check,
 } from 'lucide-react'
 import { guestHref, image, useHouses, useText } from './ui'
+import { localized } from '../search.mjs'
 
 const pad = (n) => String(n).padStart(2, '0')
 
@@ -56,7 +57,7 @@ function Share({ name }) {
     return () => clearTimeout(timer)
   }, [copied])
   async function share() {
-    const path = guestHref(location.pathname + '?lang=' + t('en', 'zh'))
+    const path = guestHref(localized(location.pathname, t('en', 'zh')))
     const url = new URL(path, new URL('./', window.location.href))
     if (navigator.share) {
       try {

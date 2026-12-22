@@ -3,6 +3,7 @@
 Uses a private in-memory test database and a per-run admin credential.
 Requires Python Playwright and Chromium.
 """
+import json
 import os
 import secrets
 import shutil
@@ -37,6 +38,10 @@ def inspect_pages(page, language):
         res=page.goto(origin+path+"?lang="+language,wait_until='load')
         assert res.ok and 'Cloudstay' in page.title()
         expect(page.locator('main h1').first).to_be_visible()
+        notice = page.locator('#demo-bar span:visible')
+        expect(notice).to_have_count(1)
+        expect(notice).to_contain_text("提交内容会保存" if language == "zh" else "Entries are saved")
+        expect(page.locator('meta[name=robots]')).to_have_attribute('content', 'noindex')
         expect(page.locator('vite-error-overlay')).to_have_count(0)
         page.evaluate("async()=>{await Promise.all(Array.from(document.images, i=>{i.loading='eager';return i.decode()}))}")
         if path=="/faq":
@@ -47,6 +52,78 @@ def inspect_pages(page, language):
         if path in ["/","/story","/experiences"]:
             capture(page,name+"-full",True)
         print("OK",page.url,flush=True)
+
+
+def test_search(browser, page):
+    # Use plain HTML first. No scripts, no cookies and no mobile app state.
+    plain = browser.new_page(java_script_enabled=False, viewport={"width": 390, "height": 844})
+    plain.set_default_timeout(4000)
+    for zh in (False, True):
+        suffix = "?lang=zh" if zh else ""
+        for path in ["/", "/experiences", "/story", "/faq", "/privacy", "/terms",
+                     "/residences/lake", "/residences/ridge", "/residences/pine"]:
+            url = path + suffix
+            response = plain.goto(origin + url)
+            assert response.ok and response.headers.get('x-robots-tag') == 'noindex'
+            expect(plain.locator('main h1')).to_have_count(1)
+            expect(plain.locator('main h1')).to_be_visible()
+            expect(plain.locator('head link[rel=canonical]')).to_have_attribute('href', public + url)
+            expect(plain.locator('head link[hreflang]')).to_have_count(3)
+            expect(plain.locator('head link[rel=preload][as=image]')).to_have_count(1)
+            expect(plain.locator('form')).to_have_count(0)
+            graph = json.loads(plain.locator('script[type="application/ld+json"]').text_content())
+            current = graph["@graph"][1]
+            assert current['url'] == public + url
+            assert current['name'] == plain.title()
+            assert current['inLanguage'] == ('zh-CN' if zh else 'en-NZ')
+            if path == '/faq':
+                assert len(current['mainEntity']) == 8
+                for item in current['mainEntity']:
+                    answer = plain.locator('#' + item['@id'].split('#')[1])
+                    assert answer.locator('summary').text_content().strip() == item['name']
+                    assert answer.locator('p').text_content().strip() == item['acceptedAnswer']['text']
+            if path == '/experiences':
+                assert len(current['citation']) == 5
+                for href in current['citation']:
+                    expect(plain.locator('article a[href="' + href + '"]')).to_have_count(1)
+                for anchor in ['church', 'mount-john', 'stargazing']:
+                    expect(plain.locator('article #' + anchor)).to_have_count(1)
+    plain.close()
+    print('OK: 18 HTML views without JavaScript, visible FAQ answers and guide sources match JSON-LD')
+
+    def check_head(url, lang):
+        expect(page.locator('html')).to_have_attribute('lang', lang)
+        expect(page.locator('link[rel=canonical]')).to_have_attribute('href', public + url)
+        expect(page.locator('meta[property="og:url"]')).to_have_attribute('content', public + url)
+        expect(page.locator('meta[name=robots]')).to_have_attribute('content', 'noindex')
+        expect(page.locator('script[type="application/ld+json"]')).to_have_count(1)
+        assert json.loads(page.locator('script[type="application/ld+json"]').text_content())['@graph'][1]['name'] == page.title()
+
+    page.goto(origin + '/experiences?ref=https://example.org/?a=b&lang=zh')
+    check_head('/experiences?lang=zh', 'zh-CN')
+    page.goto(origin + '/?utm_source=test')
+    page.locator('.compareHomes a').click()
+    expect(page.locator('#choose-a-home')).to_have_attribute('open', '')
+    check_head('/faq', 'en-NZ')
+    page.locator('#choose-a-home a[href="/residences/lake"]').click()
+    check_head('/residences/lake', 'en-NZ')
+    page.locator('header .language > button').click()
+    page.get_by_role('button', name='简体中文', exact=True).click()
+    check_head('/residences/lake?lang=zh', 'zh-CN')
+    page.go_back()
+    check_head('/residences/lake', 'en-NZ')
+    page.locator('header nav a[href="/experiences"]').click()
+    page.locator('.journalStops a[href$="#stargazing"]').click()
+    check_head('/experiences', 'en-NZ')
+    expect(page.locator('#stargazing')).to_be_in_viewport()
+    page.locator('header .language > button').click()
+    page.get_by_role('button', name='简体中文', exact=True).click()
+    check_head('/experiences?lang=zh', 'zh-CN')
+    assert page.url.endswith('/experiences?lang=zh#stargazing')
+    page.reload()
+    check_head('/experiences?lang=zh', 'zh-CN')
+    expect(page.locator('#stargazing')).to_be_in_viewport()
+    print('OK: FAQ anchors, residence, language switch, Back, stargazing and reload metadata')
 
 
 def test_hero(page):
@@ -171,9 +248,11 @@ if __name__=="__main__":
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
     origin=f"http://127.0.0.1:{port}"
+    public = 'https://cloudstay.co.nz'
     token=secrets.token_hex(32)
     process=subprocess.Popen(["node","server/start.mjs"],stdout=subprocess.PIPE,
-        env={**os.environ,"CLOUDSTAY_DB":":memory:", "PORT":str(port),"CLOUDSTAY_ADMIN_TOKEN":token})
+        env={**os.environ,"CLOUDSTAY_DB":":memory:", "PORT":str(port),"CLOUDSTAY_ADMIN_TOKEN":token,
+             "CLOUDSTAY_HOST":"127.0.0.1","PUBLIC_ORIGIN":public,"CLOUDSTAY_SEARCH":"preview"})
     try:
         assert b'listening' in process.stdout.readline()
         with sync_playwright() as pw:
@@ -187,6 +266,7 @@ if __name__=="__main__":
                  data={"action":"rate","houseId":"lake","nightlyNZD":680})
             assert restore.ok
             if not os.getenv("FLOW_ONLY"):
+                test_search(browser, desktop)
                 inspect_pages(desktop,"en")
                 inspect_pages(mobile,"zh")
             browser.close()

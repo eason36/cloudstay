@@ -22,6 +22,10 @@ body {
     sans-serif;
   letter-spacing: 0.025em;
 }
+html:lang(zh) #demo-bar [lang="en"],
+html:not(:lang(zh)) #demo-bar [lang="zh"] {
+  display: none;
+}
 #demo-switch {
   font: inherit;
   color: #fff8ed;

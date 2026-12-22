@@ -591,6 +591,17 @@ h1 em {
   text-shadow: 0 1px 7px #292721;
   font-size: 14px;
 }
+.compareHomes {
+  margin-top: 1.6em;
+  text-align: center;
+}
+.compareHomes a {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  padding: 0.35em 0;
+  border-bottom: 1px solid currentColor;
+}
 .notice {
   margin: 30px 0 0;
   font-size: 14px;

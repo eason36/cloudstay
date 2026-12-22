@@ -7,9 +7,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs",
     "build:pages": "node scripts/portable.mjs --pages",
     "demo": "node scripts/portable.mjs",
+    "test:search": "node scripts/check_search.mjs",
     "test:browser": "python3 scripts/check_flows.py",
     "start": "node server/start.mjs",
     "test": "node --test server/*.test.mjs"

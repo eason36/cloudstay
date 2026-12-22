@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Plus, Printer, RotateCw } from 'lucide-react'
 import { image, useHouses, useText } from './ui'
 import { pages } from '../pages.mjs'
+import { faq } from '../faq.mjs'
+import { houses } from '../houses.mjs'
 
 function usePost() {
   const [busy, setBusy] = useState(false)
@@ -292,50 +294,6 @@ function Stay({ link, reference }) {
 function useGuide(page) {
   const t = useText()
   return {
-    '/faq': [
-      [
-        t('Which home should I choose?', '该选哪套住宅？'),
-        t(
-          'Pine Cabin sleeps two. Lake House has two bedrooms for up to four guests, and Ridge House has three bedrooms for up to six. Each booking is for the whole home.',
-          '松林小屋适合两人同住。湖岸别墅有两间卧室，最多住四人。山脊别墅有三间卧室，最多住六人。每次预订均为整套住宅。',
-        ),
-      ],
-      [
-        t('How do I check availability?', '怎样查空房？'),
-        t(
-          'Enter your dates and total guest count. Only homes with enough space for every night will appear. Count everyone staying, including children.',
-          '选择入住日、退房日和包含儿童在内的总人数。系统只显示整个行程都有空房、且能容纳所有住客的住宅。',
-        ),
-      ],
-      [
-        t('Is my booking confirmed straight away?', '提交后就订好了吗？'),
-        t(
-          'The host reviews each request. Save your reference and use Your stay with your email address to check the status. This preview does not take payments or send emails.',
-          '预订需由房东确认。请保存申请编号，配合邮箱在「我的预订」查看进度。演示站不收款，也不会发送邮件。',
-        ),
-      ],
-      [
-        t('What currency are the rates in?', '价格使用什么货币？'),
-        t(
-          'All prices are in New Zealand dollars (NZD) for the entire home. You can see the total for all nights before submitting.',
-          '房价以新西兰元（NZD）计，单位为整套每晚，提交前可查看全程总价。',
-        ),
-      ],
-      [
-        t('Can I change or cancel a stay?', '如何修改或取消预订？'),
-        t(
-          'You can cancel online before the check-in date in New Zealand. For a change of dates or a same-day request, use the contact form and include your reference.',
-          '新西兰当地入住日之前，可在「我的预订」取消。修改日期或入住当天需要协助，请在留言中写明预订编号。',
-        ),
-      ],
-      [
-        t('Can I see the stars from Tekapo?', '在特卡波能看见星空吗？'),
-        t(
-          'Clear skies and a dim moon help. Cloud cover varies, so allow a spare evening if stargazing is a priority.',
-          '晴朗少云、月光较弱的夜晚更适合观星。如果专程为星空而来，建议预留一晚备用。',
-        ),
-      ],
-    ],
     '/terms': [
       [
         t('A preview of the booking process', '预订流程演示'),
@@ -384,44 +342,92 @@ function useGuide(page) {
       [
         t('Access and storage', '访问与存储'),
         t(
-          'On the server, these records are kept in the site database until removed by the operator. In the downloadable offline demo, records stay in the current page and clear on reload. Keep your booking reference private.',
-          '服务器版记录保存在本站数据库，直至运营者删除。下载的离线版仅将记录保存在当前页面，刷新后清空。请妥善保管预订编号。',
+          'On the server, these records are kept in the site database until removed by the operator. In GitHub Pages and offline previews, records stay in the current page and clear on reload. Keep your booking reference private.',
+          '服务器版记录保存在本站数据库，直至运营者删除。GitHub Pages 和离线版仅将记录保存在当前页面，刷新后清空。请妥善保管预订编号。',
         ),
       ],
       [
         t('Your choices', '管理个人资料'),
         t(
-          'Where available, your browser remembers your language choice. You can clear this in browser settings. To request access to or removal of a record, contact the host with the relevant reference.',
-          '如果浏览器允许，网站会记住你的语言偏好，可在浏览器设置中清除。查询或删除预订资料，可通过联系页面向房东提交编号。',
+          'Language is set by the page URL. Bookmark the link to return to the same language. To request access to or removal of a record, contact the host with the relevant reference.',
+          '页面语言由链接指定，收藏当前网址即可保留语言选择。查询或删除预订资料，可通过联系页面向房东提交编号。',
         ),
       ],
     ],
   }[page]
 }
 
+function Questions({ link }) {
+  const t = useText()
+  const related = {
+    'demo-bookings': [['/terms', t('Booking terms', '预订条款')]],
+    'choose-a-home': houses.map((house) => ['/residences/' + house.id, t(house.en, house.zh)]),
+    availability: [['/', t('Explore residences', '浏览住宅'), '#residences']],
+    'booking-status': [['/stay', t('Find booking', '查询预订')]],
+    cancellation: [['/stay', t('Your stay', '我的预订')]],
+    'test-data': [['/privacy', t('Privacy', '隐私说明')]],
+    'tekapo-guide': [['/experiences', t('Lake Tekapo day guide', '特卡波一日游指南')]],
+  }
+  useEffect(() => {
+    function revealAnswer() {
+      const target = location.hash.slice(1)
+      if (!faq.some(({ id }) => id === target)) return
+      const answer = document.getElementById(target)
+      if (answer) answer.open = true
+    }
+    revealAnswer()
+    window.addEventListener('hashchange', revealAnswer)
+    window.addEventListener('popstate', revealAnswer)
+    return () => {
+      window.removeEventListener('hashchange', revealAnswer)
+      window.removeEventListener('popstate', revealAnswer)
+    }
+  }, [])
+  return faq.map(({ id, en, zh }) => {
+    const [question, answer] = t(en, zh)
+    return (
+      <details key={id} id={id}>
+        <summary>
+          {question}
+          <Plus aria-hidden="true" />
+        </summary>
+        <p>{answer}</p>
+        <div className="answerLinks">
+          {related[id]?.map(([path, label, hash]) => (
+            <a key={path} {...link(path, hash)}>
+              {label}
+            </a>
+          ))}
+          <a
+            {...link('/faq', '#' + id)}
+            aria-label={t('Link to this answer · ', '本条问答链接 · ') + question}
+          >
+            {t('Link to this answer', '本条问答链接')}
+          </a>
+        </div>
+      </details>
+    )
+  })
+}
+
 function Guide({ page, link }) {
   const t = useText()
   const rows = useGuide(page)
-  const faq = page === '/faq'
   return (
     <>
-      <h1>{faq ? t('Good to know', '常见问题') : t(pages[page].en, pages[page].zh)}</h1>
+      <h1>
+        {page === '/faq' ? t('Booking FAQs', '预订常见问题') : t(pages[page].en, pages[page].zh)}
+      </h1>
       <div className="questions">
-        {rows.map(([title, body]) =>
-          faq ? (
-            <details key={title}>
-              <summary>
-                {title}
-                <Plus />
-              </summary>
-              <p>{body}</p>
-            </details>
-          ) : (
+        {page === '/faq' ? (
+          <Questions link={link} />
+        ) : (
+          rows.map(([title, body]) => (
             <section key={title}>
               <h2>{title}</h2>
               <p>{body}</p>
             </section>
-          ),
+          ))
         )}
       </div>
       <div className="helpFoot">

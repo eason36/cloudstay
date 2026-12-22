@@ -34,15 +34,11 @@ const adapt = {
         /const Office\s*=\s*lazy\(\(\)\s*=>\s*import\(['"]\.\/office['"]\)\)/,
         "import Office from './office'",
       )
-      const mount =
-        /createRoot\(document\.getElementById\(['"]root['"]\)\)\.render\(([\s\S]*)\)\s*;?\s*$/
-      if (!mount.test(source)) throw Error('Expected a React mount point at the end of src/main.jsx.')
+      const mount = 'else createRoot(root).render(<App />)'
+      if (!source.includes(mount)) throw Error('Expected a React mount point in src/main.jsx.')
       source = source.replace(
         mount,
-        (_, app) =>
-          "const root = createRoot(document.getElementById('root')); startPortable(()=>root.render(" +
-          app +
-          '))',
+        'else { const app = createRoot(root); startPortable(() => app.render(<App />)) }',
       )
     }
     if (id.endsWith('/ui.jsx')) {
@@ -75,7 +71,7 @@ const adapt = {
     source = source.replace(/src=(['"])(\/(?:images\/[^'"]+|mark\.svg))\1/g, "src={embedded['$2']}")
     const runtime = JSON.stringify(resolve(scripts, 'portable-client.mjs'))
     return (
-      'import { startPortable, returnGuest, embedded, virtualURL as location, navigation as history, memory as localStorage, request as fetch } from ' +
+      'import { startPortable, returnGuest, embedded, virtualURL as location, navigation as history, request as fetch } from ' +
       runtime +
       '\n' +
       source
