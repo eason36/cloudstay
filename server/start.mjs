@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { sharePage } from './social.mjs'
 import { discoveryFiles } from './discovery.mjs'
 import { api } from './api.mjs'
+import { installAccessLog } from './access-log.mjs'
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -50,6 +51,12 @@ async function serveFilm(file, req, res, headers) {
   await pipeline(createReadStream(file, { start, end }), res)
 }
 
+export function accessLogDirectory(config) {
+  // systemd supplies STATE_DIRECTORY to the Cloudstay unit. Explicit '' opts out.
+  if (config.CLOUDSTAY_ACCESS_LOG_DIR !== undefined) return config.CLOUDSTAY_ACCESS_LOG_DIR
+  if (config.STATE_DIRECTORY === '/var/lib/cloudstay') return '/var/lib/cloudstay/access-logs'
+}
+
 export function createApp(root, handleApi = api, config = process.env) {
   const file = resolve(root, '.prerender.json')
   const rendered = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
@@ -57,7 +64,7 @@ export function createApp(root, handleApi = api, config = process.env) {
   const mode = rendered?.views['/experiences'] && rendered.views['/experiences?lang=zh']
     ? config.CLOUDSTAY_SEARCH : 'preview'
   const files = discoveryFiles(origin, mode)
-  return createServer(async (req, res) => {
+  const server = createServer(async (req, res) => {
     const delimiter = req.url.indexOf('?')
     const path = delimiter < 0 ? req.url : req.url.slice(0, delimiter)
     const query = delimiter < 0 ? '' : req.url.slice(delimiter + 1)
@@ -116,6 +123,8 @@ export function createApp(root, handleApi = api, config = process.env) {
       res.writeHead(404).end()
     }
   })
+  installAccessLog(server, root, accessLogDirectory(config))
+  return server
 }
 
 if (import.meta.main) {
