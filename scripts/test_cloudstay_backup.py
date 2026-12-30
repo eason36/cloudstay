@@ -34,6 +34,21 @@ class BackupTest(unittest.TestCase):
     def path(self, age=0):
         return self.directory / f"cloudstay-{self.today - timedelta(days=age)}.sqlite"
 
+    def test_dynamic_user_directory_is_allowed_but_linked_database_is_not(self):
+        state = self.root / "private"
+        state.mkdir()
+        link = self.root / "state"
+        link.symlink_to(state, target_is_directory=True)
+        self.source.rename(state / "bookings.sqlite")
+        source = link / "bookings.sqlite"
+        with patch.object(task, "SOURCE", source), patch.object(task, "PRIVATE_STATE", state):
+            self.assertEqual(task.state_database(source), state / "bookings.sqlite")
+            self.assertEqual(task.backup(task.state_database(source), self.directory, self.today), "created")
+            (state / "bookings.sqlite").rename(self.source)
+            (state / "bookings.sqlite").symlink_to(self.source)
+            with self.assertRaises(PermissionError):
+                task.backup(task.state_database(source), self.directory, self.today)
+
     def test_online_wal_only_captures_committed_rows_and_deduplicates(self):
         with closing(sqlite3.connect(self.source)) as writer:
             writer.execute("PRAGMA journal_mode=WAL")

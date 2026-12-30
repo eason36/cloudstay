@@ -10,6 +10,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 LOGS = Path("/var/lib/cloudstay/access-logs")
+PRIVATE_STATE = Path("/var/lib/private/cloudstay")
 BACKUPS = Path("/var/backups/cloudstay")
 OUTPUT = Path("/run/cloudstay-status")
 TAIL = 1024 * 1024
@@ -72,6 +73,9 @@ def traffic_status(now, directory):
     start = now - timedelta(minutes=5)
     requests = errors = limited = denied = 0
     incomplete = False
+    # The DynamicUser unit may have its state under /var/lib/private.
+    if directory == LOGS and directory.parent.resolve() == PRIVATE_STATE:
+        directory = PRIVATE_STATE / directory.name
     if directory.resolve() != directory:
         return "unknown"
     folder = os.open(directory, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)

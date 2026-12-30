@@ -14,6 +14,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 SOURCE = Path("/var/lib/cloudstay/bookings.sqlite")
+PRIVATE_STATE = Path("/var/lib/private/cloudstay")
 DIRECTORY = Path("/var/backups/cloudstay")
 TABLES = {"bookings", "booking_requests", "rates", "blocks", "inquiries"}
 RESERVE = 64 * 1024 * 1024
@@ -96,10 +97,19 @@ def prune(directory, today):
             path.unlink()
 
 
+def state_database(source):
+    # DynamicUser can make the unit's StateDirectory a systemd-owned symlink.
+    # Accept only that exact parent mapping. Never follow a linked database.
+    if source == SOURCE and source.parent.resolve() == PRIVATE_STATE:
+        source = PRIVATE_STATE / source.name
+    return source
+
+
 def backup(source, directory, today):
     source, directory = source.absolute(), directory.absolute()
     if (source == SOURCE or directory == DIRECTORY) and os.geteuid() != 0:
         raise PermissionError
+    source = state_database(source)
     if source.resolve() != source or directory.resolve() != directory or source.is_relative_to(directory):
         raise PermissionError
     directory.mkdir(mode=0o700, exist_ok=True)

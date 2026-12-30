@@ -43,6 +43,15 @@ class StatusTest(unittest.TestCase):
     def traffic(self):
         return task.measure(task.traffic_status, self.now, self.logs)
 
+    def test_dynamic_user_directory_must_match_exact_private_state(self):
+        link = self.base / "state"
+        link.symlink_to(self.base, target_is_directory=True)
+        logs = link / "logs"
+        with patch.object(task, "LOGS", logs):
+            self.assertEqual(task.traffic_status(self.now, logs), "unknown")
+            with patch.object(task, "PRIVATE_STATE", self.base):
+                self.assertEqual(task.traffic_status(self.now, logs), "ok")
+
     def test_quiet_and_low_volume_are_normal(self):
         self.assertEqual(self.traffic(), "ok")
         self.log(status=None)
