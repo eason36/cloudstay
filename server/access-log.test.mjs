@@ -59,6 +59,7 @@ test('HTTP logs correlate status and timing without recording client data', asyn
       ['/index.html', '/index.html', 308],
       ['/assets/private.js', 'asset', 404],
       ['/private', 'other', 404],
+      ['/_cloudstay/ops?private', '/_cloudstay/ops', 404],
       ['/api/private', 'other-api', 401],
       ['/api/bookings', '/api/bookings', 503, 'POST'],
     ]) {

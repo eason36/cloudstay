@@ -9,6 +9,7 @@ import { sharePage } from './social.mjs'
 import { discoveryFiles } from './discovery.mjs'
 import { api } from './api.mjs'
 import { installAccessLog } from './access-log.mjs'
+import { createOpsHealth } from './ops-health.mjs'
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -64,6 +65,7 @@ export function createApp(root, handleApi = api, config = process.env) {
   const mode = rendered?.views['/experiences'] && rendered.views['/experiences?lang=zh']
     ? config.CLOUDSTAY_SEARCH : 'preview'
   const files = discoveryFiles(origin, mode)
+  const opsHealth = createOpsHealth(config.CLOUDSTAY_OPS_FILE)
   const server = createServer(async (req, res) => {
     const delimiter = req.url.indexOf('?')
     const path = delimiter < 0 ? req.url : req.url.slice(0, delimiter)
@@ -74,6 +76,7 @@ export function createApp(root, handleApi = api, config = process.env) {
       return res.writeHead(405, { Allow: 'GET, HEAD' }).end()
     }
     try {
+      if (opsHealth && path === '/_cloudstay/ops') return await opsHealth(req, res)
       if (files.has(path)) {
         const body = files.get(path)
         return res.writeHead(200, {

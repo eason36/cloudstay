@@ -11,7 +11,7 @@ const knownPaths = new Set([
   ...contentPaths, '/index.html', '/stay', '/contact', '/admin',
   '/robots.txt', '/sitemap.xml', '/llms.txt', '/mark.svg',
   '/api/availability', '/api/rates', '/api/bookings', '/api/inquiries',
-  '/api/lookup', '/api/cancel', '/api/admin',
+  '/api/lookup', '/api/cancel', '/api/admin', '/_cloudstay/ops',
 ])
 
 function category(url) {
